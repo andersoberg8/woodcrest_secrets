@@ -381,6 +381,19 @@ const LS = {
   set(k,v){ try{ v==null ? localStorage.removeItem('wd_'+k) : localStorage.setItem('wd_'+k, v); }catch(e){} }
 };
 
+/* The host can give the Caller a name for the night. It lives in the game's own
+   database entry and on the host's device, never in this file. render() swaps it
+   in wherever "the Caller" would be shown. */
+let pendingVillain = LS.get('villain') || '';
+const villain = () => (G.meta && G.meta.villain) || '';
+document.addEventListener('input', e => { if (e.target.id === 'villainInput') pendingVillain = e.target.value; });
+document.addEventListener('change', e => {
+  if (e.target.id !== 'villainInput' || !IS_BOARD || !CODE) return;
+  const v = pendingVillain.trim();
+  LS.set('villain', v || null);
+  set(ref(db, `games/${CODE}/public/meta/villain`), v || null).catch(() => toast('The name did not save — try again.'));
+});
+
 /* ---------------- boot ---------------- */
 
 if (!CONFIGURED){ VIEW='setup'; queueMicrotask(render); }
@@ -1213,7 +1226,8 @@ async function createGame(){
     const snap = await get(ref(db, `games/${code}/public/meta`));
     if (!snap.exists()) break;
   }
-  await set(ref(db, `games/${code}/public/meta`), {hostUid: uid, code, createdAt: Date.now(), hostSeen: Date.now()});
+  await set(ref(db, `games/${code}/public/meta`), {hostUid: uid, code, createdAt: Date.now(), hostSeen: Date.now(),
+    villain: pendingVillain.trim() || null});
   await set(ref(db, `games/${code}/public/state`), {phase:'lobby', seq:0, message:'Waiting for players to join.'});
   IS_BOARD = true; VIEW = 'board';
   attach(code);
@@ -1384,6 +1398,7 @@ function render(force){
     else                                          html = tabBar() + viewPlayer();
   }
   if (showRules) html += viewRules();
+  if (villain()) html = html.replace(/\bthe caller\b/gi, () => esc(villain()));
   if (html === lastHtml) return;               // nothing visibly changed — leave the DOM alone
   lastHtml = html;
   APP.innerHTML = html;
@@ -1624,6 +1639,12 @@ function viewBoard(){
             <button class="btn" data-act="start" ${cfg?'':'disabled'}>Deal roles &amp; start</button>
             <button class="btn ghost" data-act="addBot" ${n>=10?'disabled':''}>Add a computer player</button>
           </div>
+          ${host ? `<div class="card">
+            <h3 style="font-size:14px">Who keeps calling the cops?</h3>
+            <p class="tiny muted">Optional. Everyone in this game sees this name for the secret role. It is
+            remembered on this device for next time.</p>
+            <input class="field" id="villainInput" maxlength="16" autocomplete="off" placeholder="Leave blank for the default" value="${esc(pendingVillain)}">
+          </div>` : ''}
           ${seatedBoard() ? '' : `<div class="card">
             <h3 style="font-size:14px">Play on this device too</h3>
             <p class="tiny muted">Fine when there is no spare laptop. You get dealt in like everyone else and
