@@ -96,6 +96,16 @@ a{color:var(--gold)}
 .hand.n2{grid-template-columns:repeat(2,1fr)}
 .hand button{padding:22px 6px;font-size:15px}
 
+/* ---------- facedown cards: what is being passed right now ---------- */
+.facedown{text-align:center;background:var(--panel);border:1px solid var(--line);
+  border-radius:12px;padding:14px 12px;margin-bottom:16px}
+.facedown .row{display:flex;justify-content:center;gap:12px}
+.fdcard{width:clamp(58px,8vw,92px);aspect-ratio:5/7;border-radius:9px;border:3px solid var(--cream);
+  background:repeating-linear-gradient(45deg,#4a3a22 0 7px,#3a2d1a 7px 14px);
+  display:flex;align-items:center;justify-content:center;font-size:clamp(24px,3.4vw,38px);
+  box-shadow:0 4px 10px rgba(0,0,0,.45)}
+.facedown .who{margin-top:10px;color:var(--cream-dim);font-size:15px}
+
 /* ---------- role card ---------- */
 .role{border-radius:16px;padding:26px 18px;text-align:center;margin-top:16px;
   border:2px solid rgba(0,0,0,.4)}
@@ -1585,6 +1595,17 @@ function lastVotePanel(){
     ${voteTally(v, true)}</div>`;
 }
 
+/* The cards in play this turn, face down, so the whole table can follow along.
+   Only the count is shown; it comes from the phase, never from anyone's hand. */
+function facedownCards(){
+  const s = S();
+  const n = {presidentDiscard:3, chancellorEnact:2, vetoRequest:2}[s.phase];
+  if (!n) return '';
+  const holder = nameOf(n === 3 ? s.presidentUid : s.chancellorUid);
+  return `<div class="facedown"><div class="row">${'<div class="fdcard">🍂</div>'.repeat(n)}</div>
+    <div class="who"><b>${esc(holder)}</b> is holding ${n === 3 ? 'three' : 'two'} cards</div></div>`;
+}
+
 function boardLog(){
   const items = G.log.slice(-40).reverse();
   if (!items.length) return '';
@@ -1698,6 +1719,7 @@ function viewBoard(){
       ${(ph==='voteReveal' && host)?`<button class="btn sm" data-act="continue">Continue</button>`:''}
     </div>
     ${ph==='voteReveal' ? voteTally(s.lastVote) : ''}
+    ${facedownCards()}
     <div class="bgrid">
       <div>
         ${trackLiberal()}
@@ -1854,7 +1876,7 @@ function viewPlayer(){
           <div class="hand n3">${SECRET.hand.map((c,i)=>
             policyBtn(c,i,'discard','discard',`Discard the ${c==='L'?'Leaf Bag':'Police Call'}?`)).join('')}</div></div>`;
       } else {
-        body = waiting(`The HOA President, ${esc(nameOf(s.presidentUid))}, is discarding`, 'Silence, please.');
+        body = waiting(`The HOA President, ${esc(nameOf(s.presidentUid))}, is discarding`, 'Silence, please.') + facedownCards();
       }
       break;
 
@@ -1869,7 +1891,7 @@ function viewPlayer(){
           ${s.veto === 'refused' ? `<p class="tiny" style="color:var(--fas-lt);margin-top:10px">Your veto was refused — you must play one.</p>` : ''}
         </div>`;
       } else {
-        body = waiting(`Neighborhood Watch ${esc(nameOf(s.chancellorUid))} is deliberating`, 'Silence, please.');
+        body = waiting(`Neighborhood Watch ${esc(nameOf(s.chancellorUid))} is deliberating`, 'Silence, please.') + facedownCards();
       }
       break;
 
