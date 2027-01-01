@@ -263,6 +263,9 @@ a{color:var(--gold)}
 .played.N{background:linear-gradient(160deg,#fbf5e8,#dccfb4);color:#241c0c;border-color:var(--gold)}
 .played .ico{display:block;font-size:1.5em;line-height:1.1;margin-bottom:6px}
 @keyframes pop{from{opacity:0;scale:.8}}
+/* same on a laptop or tablet while that screen is showing someone their choices */
+body:has([data-act="vote"],[data-act="nominate"],[data-act="discard"],[data-act="enact"],[data-act="power"]) .played{
+  top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);padding:12px 20px 14px;font-size:22px}
 @media(max-width:600px){   /* on a phone, sit above the buttons so nobody taps a vote by accident */
   .played{top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);padding:16px 16px 18px;font-size:24px}
 }
