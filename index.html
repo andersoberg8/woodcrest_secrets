@@ -304,10 +304,10 @@ const POWER_NAME = {
 };
 const POWER_ICON = {investigate:'🪟', special:'📋', peek:'📬', execute:'📦', win:'🚓'};
 const POWER_HINT = {
-  investigate:"Look at one player's loyalty card. It reads Neighbor or Narc — the Caller reads as Narc. You may show it or lie about it.",
+  investigate:"Look at one player's loyalty card. It reads Neighbor or Narc — Mike reads as Narc. You may show it or lie about it.",
   special:'Choose any other player still on the street to be HOA President next. After their term, the clipboard goes back around in the normal order.',
   peek:'Look at the top three cards in the draw pile, in order. Do not reorder them.',
-  execute:'Choose a player to evict from Woodcrest Drive. They are out of the game. If they are the Caller, the Neighbors win instantly.'
+  execute:'Choose a player to evict from Woodcrest Drive. They are out of the game. If they are Mike, the Neighbors win instantly.'
 };
 
 /* ---------------- tiny helpers ---------------- */
@@ -381,19 +381,6 @@ const LS = {
   set(k,v){ try{ v==null ? localStorage.removeItem('wd_'+k) : localStorage.setItem('wd_'+k, v); }catch(e){} }
 };
 
-/* The host can give the Caller a name for the night. It lives in the game's own
-   database entry and on the host's device, never in this file. render() swaps it
-   in wherever "the Caller" would be shown. */
-let pendingVillain = LS.get('villain') || '';
-const villain = () => (G.meta && G.meta.villain) || '';
-document.addEventListener('input', e => { if (e.target.id === 'villainInput') pendingVillain = e.target.value; });
-document.addEventListener('change', e => {
-  if (e.target.id !== 'villainInput' || !IS_BOARD || !CODE) return;
-  const v = pendingVillain.trim();
-  LS.set('villain', v || null);
-  set(ref(db, `games/${CODE}/public/meta/villain`), v || null).catch(() => toast('The name did not save — try again.'));
-});
-
 /* ---------------- boot ---------------- */
 
 if (!CONFIGURED){ VIEW='setup'; queueMicrotask(render); }
@@ -465,7 +452,7 @@ function onStateChanged(){
   if (IS_BOARD){ hostTick(); botTick(); }
 }
 
-/* Once three Police Calls are down, confirming the Caller as Neighborhood
+/* Once three Police Calls are down, confirming Mike as Neighborhood
    Watch wins outright. This is a fact about the BOARD, never about the
    nominee — testing who the nominee actually is would announce them. */
 const dangerZone = () => (S().fascist || 0) >= 3;
@@ -604,7 +591,7 @@ async function hostStart(){
     const r = assign[p.uid];
     let allies = [];
     if (r === 'fascist')
-      allies = fascistUids.filter(u=>u!==p.uid).map(nameOf).concat(nameOf(hitlerUid) + '  ·  THE CALLER');
+      allies = fascistUids.filter(u=>u!==p.uid).map(nameOf).concat(nameOf(hitlerUid) + '  ·  MIKE');
     if (r === 'hitler' && cfg.hitlerKnows)
       allies = fascistUids.map(nameOf);
     patch['secret/'+p.uid] = {
@@ -616,7 +603,7 @@ async function hostStart(){
             ? 'You know your fellow Narc, and they know you.'
             : 'You do NOT know who the Narcs are — but they know you. Stay quiet.')
         : r === 'fascist'
-          ? 'You know every Narc and who the Caller is.'
+          ? 'You know every Narc and who Mike is.'
           : 'You know nothing about anyone. Good luck.'
     };
   });
@@ -643,7 +630,7 @@ async function hostStart(){
     startedAt: Date.now()
   };
   await hostWrite(patch);
-  await hostLog(`The HOA is in session — **${n}** players: ${cfg.lib} Neighbors, ${cfg.fas} Narc${cfg.fas>1?'s':''} and the Caller.`);
+  await hostLog(`The HOA is in session — **${n}** players: ${cfg.lib} Neighbors, ${cfg.fas} Narc${cfg.fas>1?'s':''} and Mike.`);
   await hostLog(`**${nameOf(first)}** is the first HOA President.`);
 }
 
@@ -702,7 +689,7 @@ async function afterVoteReveal(){
     if (s.phase !== 'voteReveal') return;
     if (s.votePassed){
       if (s.fascist >= 3 && roleOf(s.nomineeUid) === 'hitler'){
-        return endGame('fascist', `${nameOf(s.nomineeUid)} was the Caller, confirmed as Neighborhood Watch after three Police Calls.`, s);
+        return endGame('fascist', `${nameOf(s.nomineeUid)} was Mike, confirmed as Neighborhood Watch after three Police Calls.`, s);
       }
       await beginLegislative({...s, chancellorUid: s.nomineeUid,
         lastPresidentUid: s.presidentUid, lastChancellorUid: s.nomineeUid,
@@ -870,7 +857,7 @@ async function doPower(target){
     await hostWrite({['public/players/'+target+'/alive']: false});
     await hostLog(`**${nameOf(s.presidentUid)}** evicted **${t.name}**.`);
     if (roleOf(target) === 'hitler')
-      return endGame('liberal', `${t.name} was the Caller. The Neighbors win.`, {...s, power:null});
+      return endGame('liberal', `${t.name} was Mike. The Neighbors win.`, {...s, power:null});
     const ns = {...s, power:null, powerTarget:null, chancellorUid:null, nomineeUid:null};
     if (ns.lastChancellorUid === target) ns.lastChancellorUid = null;
     if (ns.lastPresidentUid === target)  ns.lastPresidentUid = null;
@@ -1006,7 +993,7 @@ function botVote(u){
   let score = sc[pres] * 0.7 + sc[cand] * 1.0;
   if (m.peek) score -= m.peek.filter(c => c === 'L').length * 0.5;
   if (s.electionTracker === 2) score -= 1.7;                                // chaos is worse for liberals
-  if (s.fascist >= 3 && conf[cand] !== 'L') score += 0.7;                   // the Caller could be anyone
+  if (s.fascist >= 3 && conf[cand] !== 'L') score += 0.7;                   // Mike could be anyone
   return score < 0.8 + (Math.random() * 0.9 - 0.45);
 }
 
@@ -1087,7 +1074,7 @@ async function botPower(s, u){
     let t;
     if (role === 'fascist'){
       const libs = others.filter(p => roleOf(p.uid) === 'liberal');
-      const safe = others.filter(p => roleOf(p.uid) !== 'hitler');          // never shoot your own Caller
+      const safe = others.filter(p => roleOf(p.uid) !== 'hitler');          // never shoot your own Mike
       t = libs.length ? libs.slice().sort((a,b) => sc[a.uid] - sc[b.uid])[0]
         : (safe.length ? rpick(safe) : rpick(others));
     } else {
@@ -1226,8 +1213,7 @@ async function createGame(){
     const snap = await get(ref(db, `games/${code}/public/meta`));
     if (!snap.exists()) break;
   }
-  await set(ref(db, `games/${code}/public/meta`), {hostUid: uid, code, createdAt: Date.now(), hostSeen: Date.now(),
-    villain: pendingVillain.trim() || null});
+  await set(ref(db, `games/${code}/public/meta`), {hostUid: uid, code, createdAt: Date.now(), hostSeen: Date.now()});
   await set(ref(db, `games/${code}/public/state`), {phase:'lobby', seq:0, message:'Waiting for players to join.'});
   IS_BOARD = true; VIEW = 'board';
   attach(code);
@@ -1398,7 +1384,6 @@ function render(force){
     else                                          html = tabBar() + viewPlayer();
   }
   if (showRules) html += viewRules();
-  if (villain()) html = html.replace(/\bthe caller\b/gi, () => esc(villain()));
   if (html === lastHtml) return;               // nothing visibly changed — leave the DOM alone
   lastHtml = html;
   APP.innerHTML = html;
@@ -1484,8 +1469,8 @@ function viewRules(){
     <button class="btn sm ghost" data-act="rules">Close</button></div>
     <div class="card"><h3>The idea</h3><p class="tiny muted">It is fall on Woodcrest Drive, and somebody keeps calling the cops on people
     who have not cleaned up their leaves. The Neighbors outnumber the Narcs but have no idea who anyone is. The Narcs
-    know each other, and they are working to get the Caller confirmed as Neighborhood Watch — or simply to get six Police
-    Calls played. The Caller knows the other Narcs only in a five or six player game.</p></div>
+    know each other, and they are working to get Mike confirmed as Neighborhood Watch — or simply to get six Police
+    Calls played. Mike knows the other Narcs only in a five or six player game.</p></div>
     <div class="card"><h3>Each round</h3>
     <div class="kv"><b>Name</b><span>The HOA President names the Neighborhood Watch. The last confirmed HOA President and Neighborhood Watch are not eligible (only the Neighborhood Watch, once five or fewer players remain).</span></div>
     <div class="kv"><b>Confirm</b><span>Everyone still on the street votes Yep or Nope. A strict majority confirms the pair; a tie fails.</span></div>
@@ -1495,8 +1480,8 @@ function viewRules(){
     <div class="card"><h3>Block Party</h3><p class="tiny muted">Every failed vote makes the Leaf Pile bigger. Three in a row and the whole
     street throws a block party: the top card is played automatically, its HOA power ignored, and everyone becomes eligible again.</p></div>
     <div class="card"><h3>Winning</h3>
-    <div class="kv"><b>Neighbors</b><span>Five Leaf Bags, or the Caller is evicted.</span></div>
-    <div class="kv"><b>Narcs</b><span>Six Police Calls, or the Caller is confirmed as Neighborhood Watch once three Police Calls are on the board.</span></div>
+    <div class="kv"><b>Neighbors</b><span>Five Leaf Bags, or Mike is evicted.</span></div>
+    <div class="kv"><b>Narcs</b><span>Six Police Calls, or Mike is confirmed as Neighborhood Watch once three Police Calls are on the board.</span></div>
     </div>
     <div class="card"><h3>Veto</h3><p class="tiny muted">Once five Police Calls are played, the Neighborhood Watch may
     propose a veto. If the HOA President agrees, both cards are discarded and the Leaf Pile grows.</p></div>
@@ -1574,8 +1559,8 @@ function boardPlayers(lobby){
    who the nominee actually is. */
 function warnBlock(){
   if (!dangerZone()) return '';
-  return `<div class="warn">⚠ Warning: confirming the Caller now wins the game for the Narcs.
-    <small>Three Police Calls are on the board. Anyone you confirm as Neighborhood Watch could be the Caller.</small></div>`;
+  return `<div class="warn">⚠ Warning: confirming Mike now wins the game for the Narcs.
+    <small>Three Police Calls are on the board. Anyone you confirm as Neighborhood Watch could be Mike.</small></div>`;
 }
 
 function voteTally(v, small){
@@ -1634,17 +1619,11 @@ function viewBoard(){
             <div class="logo" style="font-size:44px">${n}</div>
             <div class="tiny muted" style="letter-spacing:.2em;text-transform:uppercase">players seated</div>
             <p class="tiny muted" style="margin-top:12px">${cfg
-              ? `${cfg.lib} Neighbors · ${cfg.fas} Narc${cfg.fas>1?'s':''} · the Caller${cfg.hitlerKnows?'<br>The Caller will know the Narcs':'<br>The Caller will be in the dark'}`
+              ? `${cfg.lib} Neighbors · ${cfg.fas} Narc${cfg.fas>1?'s':''} · Mike${cfg.hitlerKnows?'<br>Mike will know the Narcs':'<br>Mike will be in the dark'}`
               : (n < 5 ? `${5-n} more needed — add people or computer players.` : 'Ten players is the maximum.')}</p>
             <button class="btn" data-act="start" ${cfg?'':'disabled'}>Deal roles &amp; start</button>
             <button class="btn ghost" data-act="addBot" ${n>=10?'disabled':''}>Add a computer player</button>
           </div>
-          ${host ? `<div class="card">
-            <h3 style="font-size:14px">Who keeps calling the cops?</h3>
-            <p class="tiny muted">Optional. Everyone in this game sees this name for the secret role. It is
-            remembered on this device for next time.</p>
-            <input class="field" id="villainInput" maxlength="16" autocomplete="off" placeholder="Leave blank for the default" value="${esc(pendingVillain)}">
-          </div>` : ''}
           ${seatedBoard() ? '' : `<div class="card">
             <h3 style="font-size:14px">Play on this device too</h3>
             <p class="tiny muted">Fine when there is no spare laptop. You get dealt in like everyone else and
@@ -1679,7 +1658,7 @@ function viewBoard(){
         <div class="t" style="color:${win?'var(--lib-lt)':'var(--fas-lt)'}">${win?'The Neighbors win':'The Narcs win'}</div>
         <div class="s">${esc(s.winReason||'')}</div></div>
       <div class="reveal">${rev.map(r => `<div class="rv ${r.role}">
-        <small>${r.role==='hitler'?'was':'was a'}</small>${r.role==='hitler'?'the Caller':(r.role==='liberal'?'Neighbor':'Narc')}
+        <small>${r.role==='hitler'?'was':'was a'}</small>${r.role==='hitler'?'Mike':(r.role==='liberal'?'Neighbor':'Narc')}
         <div style="font-family:'Zilla Slab',serif;text-transform:none;font-size:17px;margin-top:6px;letter-spacing:0">${esc(r.name)}</div>
       </div>`).join('')}</div>
       <div class="bgrid" style="margin-top:18px"><div>${boardLog()}</div>
@@ -1750,7 +1729,7 @@ function roleCard(){
     return `<div class="hider" data-hold="1">Press and hold<br>to reveal your card</div>`;
   return `<div class="role ${r}" data-hold="1">
     <div class="party">${r==='liberal'?'Neighbor':'Narc'} loyalty</div>
-    <div class="big">${r==='hitler'?'The Caller':(r==='liberal'?'Neighbor':'Narc')}</div>
+    <div class="big">${r==='hitler'?'Mike':(r==='liberal'?'Neighbor':'Narc')}</div>
     ${SECRET.allies && SECRET.allies.length
       ? `<div style="margin-top:14px;color:rgba(255,255,255,.95);font-size:15px">
           <div style="font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.2em;opacity:.8">Your side</div>
@@ -1919,7 +1898,7 @@ function viewPlayer(){
             <div class="role ${inv.party==='Neighbor'?'liberal':'fascist'}">
               <div class="big">${inv.party}</div>
               <div class="party">loyalty card</div></div>
-            <p class="tiny muted" style="margin-top:12px">Remember: the Caller's card also reads Narc.
+            <p class="tiny muted" style="margin-top:12px">Remember: Mike's card also reads Narc.
             You may tell the table the truth, or not.</p>
             <button class="btn" data-act="ack">Done</button></div>`;
         } else {
@@ -1949,7 +1928,7 @@ function viewPlayer(){
         <p style="margin-top:8px;font-family:Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:${iWon?'var(--gold)':'var(--cream-dim)'}">
           ${iWon?'You won':'You lost'}</p>
         <div class="reveal">${Object.values(s.reveal||{}).map(r=>`<div class="rv ${r.role}">
-          <small>${r.role==='hitler'?'was':'was a'}</small>${r.role==='hitler'?'the Caller':(r.role==='liberal'?'Neighbor':'Narc')}
+          <small>${r.role==='hitler'?'was':'was a'}</small>${r.role==='hitler'?'Mike':(r.role==='liberal'?'Neighbor':'Narc')}
           <div style="font-family:'Zilla Slab',serif;text-transform:none;font-size:16px;margin-top:5px;letter-spacing:0">${esc(r.name)}</div>
         </div>`).join('')}</div>
       </div>`;
