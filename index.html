@@ -250,8 +250,8 @@ a{color:var(--gold)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--panel2);
   border:1px solid var(--line);padding:11px 18px;border-radius:99px;font-size:14px;z-index:99;
   box-shadow:0 8px 24px rgba(0,0,0,.5)}
-/* pops up on every screen for two seconds when a card is played */
-.played{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:95;pointer-events:none;
+/* pops up on every screen for five seconds when a card is played */
+.played{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:95;cursor:pointer;
   width:min(92vw,760px);padding:26px 20px;border-radius:16px;text-align:center;color:#fff;
   border:3px solid var(--cream);box-shadow:0 14px 50px rgba(0,0,0,.75);
   font-family:'Oswald','Arial Narrow',sans-serif;font-weight:700;letter-spacing:.04em;line-height:1.2;
@@ -360,7 +360,8 @@ function announcePlay(s){
   d.innerHTML = `<span class="ico">${g.e === 'L' ? '🍂' : '🚨'}</span>`
     + `${esc(g.c ? nameOf(g.c) : 'The Block Party')} ${g.e === 'L' ? 'Filled a Bag of Leaves' : 'Called the Police'}`;
   document.body.appendChild(d);
-  setTimeout(() => d.remove(), 2000);
+  d.addEventListener('click', () => d.remove());   // tap to get it out of the way
+  setTimeout(() => d.remove(), 5000);
 }
 
 /* buzz + chime when it becomes your turn — this replaces the text message */
