@@ -685,9 +685,9 @@ async function doNominate(target){
   await hostWrite({
     'public/votes': null,
     'public/state': {...s, phase:'vote', nomineeUid:target, seq:s.seq+1, voteResults:null,
-      message:`${nameOf(target)} is named Neighborhood Watch. The street must vote to confirm.`}
+      message:`${nameOf(s.presidentUid)} is nominating ${nameOf(target)} as Neighborhood Watch. Time to vote.`}
   });
-  await hostLog(`**${nameOf(s.presidentUid)}** named **${nameOf(target)}** as Neighborhood Watch.`);
+  await hostLog(`**${nameOf(s.presidentUid)}** nominated **${nameOf(target)}** as Neighborhood Watch.`);
 }
 
 function hostCheckVotes(){
@@ -715,7 +715,7 @@ async function tallyVotes(){
       message: passed
         ? `CONFIRMED — ${ja} Yep to ${living.length-ja} Nope.`
         : `REJECTED — ${ja} Yep to ${living.length-ja} Nope.`}});
-    await hostLog(`Vote on **${nameOf(s.presidentUid)}** / **${nameOf(s.nomineeUid)}**: `
+    await hostLog(`Vote on **${nameOf(s.presidentUid)}** nominating **${nameOf(s.nomineeUid)}**: `
       + `${passed?'CONFIRMED':'REJECTED'} (${ja}–${living.length-ja}). `
       + `Yep: ${yes.join(', ') || 'nobody'}. Nope: ${no.join(', ') || 'nobody'}.`);
   } finally { hostBusy = false; }
@@ -1578,7 +1578,7 @@ function boardPlayers(lobby){
     let badges = '';
     if (p.uid === s.presidentUid)  badges += '<span class="badge p">President</span>';
     if (p.uid === s.chancellorUid) badges += '<span class="badge c">Watch</span>';
-    else if (p.uid === s.nomineeUid && s.phase === 'vote') badges += '<span class="badge">Named</span>';
+    else if (p.uid === s.nomineeUid && s.phase === 'vote') badges += '<span class="badge">Nominee</span>';
     if (dead) badges += '<span class="badge dead">Evicted</span>';
     if (s.phase === 'vote' && !dead)
       badges += (p.uid in (G.votes||{})) ? '<span class="badge">✓ voted</span>' : '<span class="badge" style="opacity:.4">…</span>';
@@ -1619,7 +1619,7 @@ function lastVotePanel(){
   const v = S().lastVote;
   if (!v) return '';
   return `<div class="lastvote">
-    <div class="lab">Last vote — ${esc(nameOf(v.pres))} / ${esc(nameOf(v.chan))} ·
+    <div class="lab">Last vote — ${esc(nameOf(v.pres))} nominated ${esc(nameOf(v.chan))} ·
       ${v.passed ? 'confirmed' : 'rejected'} ${v.ja}–${v.total - v.ja}</div>
     ${voteTally(v, true)}</div>`;
 }
@@ -1880,8 +1880,8 @@ function viewPlayer(){
       body = voted
         ? warnBlock() + waiting('Vote cast', `Waiting for ${alive().length - Object.keys(G.votes||{}).length} more.`)
         : `${warnBlock()}<div class="card center">
-            <h3>${esc(nameOf(s.presidentUid))} &nbsp;/&nbsp; ${esc(nameOf(s.nomineeUid))}</h3>
-            <p class="tiny muted">HOA President and Neighborhood Watch. Confirm this pair?</p>
+            <h3>${esc(nameOf(s.presidentUid))} is nominating ${esc(nameOf(s.nomineeUid))} as Neighborhood Watch</h3>
+            <p class="tiny muted">Do you approve?</p>
             <div class="votes"><button class="vja" data-act="vote" data-arg="ja">Yep!</button>
             <button class="vnein" data-act="vote" data-arg="nein">Nope!</button></div></div>`;
       break;
@@ -1891,7 +1891,7 @@ function viewPlayer(){
       const ok = s.votePassed;
       body = `<div class="card">
         <h3 class="center" style="color:${ok?'var(--lib-lt)':'var(--fas-lt)'}">${ok?'Confirmed':'Rejected'}</h3>
-        <p class="tiny muted center">${esc(nameOf(s.presidentUid))} / ${esc(nameOf(s.nomineeUid))}
+        <p class="tiny muted center">${esc(nameOf(s.presidentUid))} nominated ${esc(nameOf(s.nomineeUid))}
           · ${s.jaCount} Yep to ${s.totalVoters - s.jaCount} Nope</p>
         ${voteTally(s.lastVote)}
       </div>`;
