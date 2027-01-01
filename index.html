@@ -795,9 +795,9 @@ async function enactPolicy(policy, s, h, viaChaos){
   if (s.presidentUid)  clear['secret/'+s.presidentUid+'/hand'] = null;
   if (s.chancellorUid) clear['secret/'+s.chancellorUid+'/hand'] = null;
   await hostWrite(clear);
-  await hostLog(`A **${policy==='L'?'Leaf Bag':'Call the Police'}** card is played — Leaf Bags ${s.liberal}, Call the Police ${s.fascist}.`);
+  await hostLog(`A **${policy==='L'?'Fill a Bag of Leaves':'Call the Police'}** card is played — Fill a Bag of Leaves ${s.liberal}, Call the Police ${s.fascist}.`);
 
-  if (s.liberal >= 5) return endGame('liberal', 'Five Leaf Bags were played.', s);
+  if (s.liberal >= 5) return endGame('liberal', 'Five Fill a Bag of Leaves cards were played.', s);
   if (s.fascist >= 6) return endGame('fascist', 'Six Call the Police cards were played.', s);
 
   const pw = policy === 'F' ? powerTrack(s.playerCount)[s.fascist-1] : null;
@@ -1101,7 +1101,7 @@ function botObserveEnact(s, policy, viaChaos){
   const pres = s.presidentUid, chan = s.chancellorUid;
   const pm = pres && BOTMEM[pres];
   if (pm && pm.passed && chan){
-    // the Neighborhood Watch handed two Leaf Bags who plays a Call the Police card has no excuse
+    // the Neighborhood Watch handed two Fill a Bag of Leaves cards who plays a Call the Police card has no excuse
     if (pm.passed.length === 2 && pm.passed.every(c => c === 'L') && policy === 'F')
       mem(pres).conf[chan] = 'F';
     pm.passed = null;
@@ -1490,7 +1490,7 @@ function viewRules(){
     <div class="card"><h3>Block Party</h3><p class="tiny muted">Every failed vote makes the Leaf Pile bigger. Three in a row and the whole
     street throws a block party: the top card is played automatically, its HOA power ignored, and everyone becomes eligible again.</p></div>
     <div class="card"><h3>Winning</h3>
-    <div class="kv"><b>Neighbors</b><span>Five Leaf Bags, or Mike is evicted.</span></div>
+    <div class="kv"><b>Neighbors</b><span>Five Fill a Bag of Leaves cards, or Mike is evicted.</span></div>
     <div class="kv"><b>Snitches</b><span>Six Call the Police cards, or Mike is confirmed as Neighborhood Watch once three Call the Police cards are on the board.</span></div>
     </div>
     <div class="card"><h3>Veto</h3><p class="tiny muted">Once five Call the Police cards are played, the Neighborhood Watch may
@@ -1508,9 +1508,9 @@ function trackLiberal(){
   for (let i=0;i<5;i++){
     const f = i < n;
     slots += `<div class="slot ${f?'fill l':''} ${(!f && i===n)?'next':''}">
-      ${f ? '<div class="ico">🍂</div>Leaf<br>Bag' : (i===4 ? 'Neighbors<br>win' : i+1)}</div>`;
+      ${f ? '<div class="ico">🍂</div>Fill a<br>Bag of<br>Leaves' : (i===4 ? 'Neighbors<br>win' : i+1)}</div>`;
   }
-  return `<div class="track"><div class="lab"><span>Leaf Bags</span><span>${n} / 5</span></div>
+  return `<div class="track"><div class="lab"><span>Fill a Bag of Leaves</span><span>${n} / 5</span></div>
     <div class="slots l">${slots}</div></div>`;
 }
 
@@ -1709,7 +1709,7 @@ function viewBoard(){
   </div>`;
 
   const lastCard = s.lastEnacted && (ph==='nominate'||ph==='power')
-    ? `<div class="pcard ${s.lastEnacted}" style="max-width:120px;margin-top:10px">${s.lastEnacted==='L'?'Leaf Bag':'Call the Police'}<span class="sub">just played</span></div>` : '';
+    ? `<div class="pcard ${s.lastEnacted}" style="max-width:120px;margin-top:10px">${s.lastEnacted==='L'?'Fill a Bag of Leaves':'Call the Police'}<span class="sub">just played</span></div>` : '';
 
   return `<div class="board">${head}
     ${(ph==='nominate'||ph==='vote') ? warnBlock() : ''}
@@ -1769,7 +1769,7 @@ function prow(p, act, arg, confirm, extra){
 
 function policyBtn(c, i, verb, act, confirm){
   return `<button class="pcard ${c}" data-act="${act}" data-arg="${i}" data-confirm="${esc(confirm)}">
-    ${c==='L'?'Leaf Bag':'Call the Police'}<span class="sub">${verb}</span></button>`;
+    ${c==='L'?'Fill a Bag of Leaves':'Call the Police'}<span class="sub">${verb}</span></button>`;
 }
 
 function confirmCard(){
@@ -1874,7 +1874,7 @@ function viewPlayer(){
         body = `<div class="card"><h3>Discard one card</h3>
           <p class="tiny muted">The other two go to Neighborhood Watch ${esc(nameOf(s.chancellorUid))}. No talking.</p>
           <div class="hand n3">${SECRET.hand.map((c,i)=>
-            policyBtn(c,i,'discard','discard',`Discard “${c==='L'?'Leaf Bag':'Call the Police'}”?`)).join('')}</div></div>`;
+            policyBtn(c,i,'discard','discard',`Discard “${c==='L'?'Fill a Bag of Leaves':'Call the Police'}”?`)).join('')}</div></div>`;
       } else {
         body = waiting(`The HOA President, ${esc(nameOf(s.presidentUid))}, is discarding`, 'Silence, please.') + facedownCards();
       }
@@ -1885,7 +1885,7 @@ function viewPlayer(){
         body = `<div class="card"><h3>Play one card</h3>
           <p class="tiny muted">The other is discarded. No talking.</p>
           <div class="hand n2">${SECRET.hand.map((c,i)=>
-            policyBtn(c,i,'play','enact',`Play “${c==='L'?'Leaf Bag':'Call the Police'}”?`)).join('')}</div>
+            policyBtn(c,i,'play','enact',`Play “${c==='L'?'Fill a Bag of Leaves':'Call the Police'}”?`)).join('')}</div>
           ${s.vetoUnlocked && s.veto !== 'refused'
             ? `<button class="btn ghost" data-act="vetoAsk" data-confirm="Propose a veto on both cards?">Propose a veto instead</button>` : ''}
           ${s.veto === 'refused' ? `<p class="tiny" style="color:var(--fas-lt);margin-top:10px">Your veto was refused — you must play one.</p>` : ''}
@@ -1911,7 +1911,7 @@ function viewPlayer(){
         body = `<div class="card"><h3>Read the Mail</h3>
           <p class="tiny muted">The top three cards in the draw pile, in order. Nobody else can see this.</p>
           <div class="hand n3">${(SECRET && SECRET.peek ? SECRET.peek : []).map(c =>
-            `<div class="pcard ${c}">${c==='L'?'Leaf Bag':'Call the Police'}</div>`).join('')}</div>
+            `<div class="pcard ${c}">${c==='L'?'Fill a Bag of Leaves':'Call the Police'}</div>`).join('')}</div>
           <button class="btn" data-act="ack">Done</button></div>`;
       } else if (s.power === 'investigate'){
         if (SECRET && SECRET.investigation){
@@ -1962,7 +1962,7 @@ function viewPlayer(){
   }
 
   const status = `<div class="card">
-    <div class="kv"><b>Cards played</b><span>${s.liberal||0} Leaf Bags · ${s.fascist||0} Call the Police</span></div>
+    <div class="kv"><b>Cards played</b><span>Fill a Bag of Leaves: ${s.liberal||0}<br>Call the Police: ${s.fascist||0}</span></div>
     <div class="kv"><b>Leaf Pile</b><span>${s.electionTracker||0} of 3 failed votes</span></div>
     <div class="kv"><b>HOA President</b><span>${esc(nameOf(s.presidentUid))}</span></div>
     ${s.chancellorUid?`<div class="kv"><b>Neighborhood Watch</b><span>${esc(nameOf(s.chancellorUid))}</span></div>`:''}
