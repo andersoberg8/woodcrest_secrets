@@ -53,6 +53,7 @@ h1,h2,h3,.disp{font-family:'Oswald','Arial Narrow',sans-serif;font-weight:600;
 button{font-family:'Oswald',sans-serif;font-weight:500;text-transform:uppercase;
   letter-spacing:.08em;cursor:pointer;border:none;color:inherit;font-size:16px}
 input,select{font-family:'Zilla Slab',serif;font-size:17px}
+select{color-scheme:dark;cursor:pointer}
 a{color:var(--gold)}
 
 /* ---------- shared atoms ---------- */
@@ -1108,6 +1109,9 @@ function hostTick(){
    investigated, and the public record of who governed and what came out.
    =================================================================== */
 
+/* the regulars, offered in the name dropdown */
+const REGULARS = ['Anders','Danielle','Emma','Jeanne','Katie','Laura','Lee','Ryan'];
+
 const BOT_NAMES = ['Doug','Linda','Gary','Barb','Ron','Carol','Dale','Peggy','Steve','Nancy'];
 
 let BOTMEM = {};                     // board-local; rebuilt from scratch on reload
@@ -1417,13 +1421,17 @@ async function tryJoin(code, name){
 
 async function claimSeat(name){
   name = (name||'').trim().slice(0,16);
-  if (!name){ ERRMSG = 'Please enter the name everyone knows you by.'; render(); return; }
+  const problem = m => { ERRMSG = IS_BOARD ? '' : m; if (IS_BOARD) toast(m); render(); };
+  if (!name) return problem('Pick your name from the list, or choose “Someone else” and type it.');
   const st = (await get(ref(db, `games/${CODE}/public/state`))).val();
   if (st && st.phase !== 'lobby'){ ERRMSG = 'That game has already started.'; render(); return; }
+  const others = (await get(ref(db, `games/${CODE}/public/players`))).val() || {};
+  if (Object.entries(others).some(([u,p]) => u !== uid && p.online !== false && (p.name||'').toLowerCase() === name.toLowerCase()))
+    return problem(`${name} is already in this game. Pick another name.`);
   const me = ref(db, `games/${CODE}/public/players/${uid}`);
   await set(me, {name, seat: Date.now(), alive: true, online: true});
   onDisconnect(ref(db, `games/${CODE}/public/players/${uid}/online`)).set(false);
-  pendingName = '';
+  pendingName = ''; pendingPick = ''; ERRMSG = '';
   buzz();
   render();
 }
@@ -1480,8 +1488,8 @@ document.addEventListener('click', async e => {
                           SECRET=null; HIDDEN=null; IS_BOARD=false; VIEW='home'; ERRMSG='';
                           pendingSend=null; pendingChoice=null; lastHtml='';
                           history.replaceState(null,'',location.pathname); render(); break;
-      case 'join':        await tryJoin(v('codeInput'), v('nameInput')); break;
-      case 'claim':       await claimSeat(v('nameInput')); break;
+      case 'join':        await tryJoin(v('codeInput'), chosenName()); break;
+      case 'claim':       await claimSeat(chosenName()); break;
       case 'resumeBoard': await resumeBoard(arg); break;
       case 'start':       await hostStart(); break;
       case 'begin':       await hostBeginFirstRound(); break;
@@ -1500,7 +1508,7 @@ document.addEventListener('click', async e => {
       case 'tab':         boardTab = arg; render(); break;
       case 'addBot':      await addBot(); break;
       case 'removeBot':   await removeBot(arg); break;
-      case 'hostJoin':    await claimSeat(v('nameInput')); break;
+      case 'hostJoin':    await claimSeat(chosenName()); break;
     }
   }catch(err){ console.error(err); toast('That did not go through — check your connection.'); }
 });
@@ -1544,8 +1552,10 @@ document.addEventListener('pointerdown', () => {
 function render(force){
   window.__booted = true;
   if (pointerHeld && !force){ renderQueued = true; return; }
+  // replacing an open dropdown closes it, so wait while someone is picking a name
+  if (!force && pickHeldSince && Date.now() - pickHeldSince < 15000){ renderQueued = true; return; }
   const a = document.activeElement;
-  const focusId = a && a.id ? a.id : null;
+  const focusId = a && a.id && a.id !== 'nameSelect' ? a.id : null;
   const caret = (a && a.selectionStart != null) ? a.selectionStart : null;
 
   let html = '';
@@ -1622,6 +1632,34 @@ function viewHome(){
   </div>`;
 }
 
+/* Pick a regular, or "Someone else" to type a name. A regular who is already
+   seated is greyed out. */
+let pendingPick = '';                       // '' | one of REGULARS | '*' for a typed name
+let pickHeldSince = 0, pendingCode = '';
+document.addEventListener('input', e => { if (e.target.id === 'codeInput') pendingCode = e.target.value; });
+const nameTaken = n => P().some(p => p.uid !== uid && p.online !== false && (p.name||'').toLowerCase() === n.toLowerCase());
+const chosenName = () => pendingPick === '*' ? pendingName : pendingPick;
+function nameField(){
+  const opt = (v, label, off) => `<option value="${esc(v)}" ${pendingPick===v?'selected':''} ${off?'disabled':''}>${esc(label)}</option>`;
+  return `<select class="field" id="nameSelect" aria-label="Your name">
+      ${opt('', 'Pick your name…')}
+      ${REGULARS.map(n => nameTaken(n) ? opt(n, n + ' (already in)', true) : opt(n, n)).join('')}
+      ${opt('*', 'Someone else — type a name')}</select>
+    ${pendingPick === '*' ? `<input class="field" id="nameInput" maxlength="16" autocomplete="off" placeholder="Type your name" value="${esc(pendingName)}">` : ''}`;
+}
+document.addEventListener('focusin', e => { if (e.target.id === 'nameSelect') pickHeldSince = Date.now(); });
+document.addEventListener('focusout', e => {
+  if (e.target.id === 'nameSelect'){ pickHeldSince = 0; setTimeout(() => { if (renderQueued && !pointerHeld){ renderQueued = false; render(); } }, 0); }
+});
+document.addEventListener('change', e => {
+  if (e.target.id !== 'nameSelect') return;
+  pendingPick = e.target.value; ERRMSG = ''; pickHeldSince = 0;
+  e.target.blur();
+  render(true);
+  const box = document.getElementById('nameInput');
+  if (pendingPick === '*' && box) box.focus();
+});
+
 function viewJoin(){
   return `<div class="wrap">
     <div class="center" style="padding-top:6vh">${LOGO}<div class="rule"></div></div>
@@ -1629,9 +1667,9 @@ function viewJoin(){
     <div class="card">
       <label class="tiny muted">Game code</label>
       <input class="field code" id="codeInput" maxlength="4" autocapitalize="characters"
-        autocomplete="off" style="text-align:center;font-size:30px" placeholder="ABCD">
+        autocomplete="off" style="text-align:center;font-size:30px" placeholder="ABCD" value="${esc(pendingCode)}">
       <label class="tiny muted" style="display:block;margin-top:14px">Your name</label>
-      <input class="field" id="nameInput" maxlength="16" placeholder="e.g. Anders" value="${esc(pendingName)}">
+      ${nameField()}
       <button class="btn" data-act="join">Join the table</button>
       <button class="btn ghost" data-act="home">Back</button>
     </div>
@@ -1815,7 +1853,7 @@ function viewBoard(){
             <p class="tiny muted">Fine when there is no spare laptop. You get dealt in like everyone else and
             switch between the board and your own cards with the tabs at the top. Note that this device also
             holds the draw pile, so it is on your honour not to go rummaging in the browser.</p>
-            <input class="field" id="nameInput" maxlength="16" placeholder="Your name" value="${esc(pendingName)}">
+            ${nameField()}
             <button class="btn ghost" data-act="hostJoin">Deal me in</button>
           </div>`}
           <button class="btn ghost" data-act="rules">How to play</button>
@@ -1960,8 +1998,8 @@ function viewPlayer(){
       <p class="muted tiny">Joining game <b class="code">${esc(CODE)}</b></p></div>
       ${ERRMSG?`<div class="err">${esc(ERRMSG)}</div>`:''}
       <div class="card">
-        <label class="tiny muted">What should the table call you?</label>
-        <input class="field" id="nameInput" maxlength="16" placeholder="Your name" value="${esc(pendingName)}">
+        <label class="tiny muted">Who are you?</label>
+        ${nameField()}
         <button class="btn" data-act="claim">Take a seat</button>
       </div>
       <div class="card"><h3>Already at the table</h3>${
