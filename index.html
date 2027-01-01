@@ -565,7 +565,7 @@ let HIDDEN = null;          // deck / discard / roles — board device only
 let ERRMSG = '';
 let showRole = false, showRules = false, pendingName = '', pendingChoice = null;
 let boardTab = 'board';   // when the board device is also a player
-let lastTurnKey = null, lastQR = '', lastHtml = '';
+let lastTurnKey = null, lastQR = '', qrNode = null, lastHtml = '';
 let pointerHeld = false, renderQueued = false, holdTimer = null;   // see render()
 let pendingSend = null, sendTimer = null;                          // action in flight to the board
 let subs = [];
@@ -1601,12 +1601,16 @@ function render(force){
     const el = document.getElementById(focusId);
     if (el){ el.focus(); if (caret != null && el.setSelectionRange) try{ el.setSelectionRange(caret,caret); }catch(e){} }
   }
+  // the markup above always arrives with an empty QR box, so put the code back every time
   const qr = document.getElementById('qr');
-  if (qr && CODE && window.QRCode && lastQR !== CODE){
-    qr.innerHTML=''; lastQR = CODE;
-    try{ new QRCode(qr, {text: joinUrl(), width:148, height:148, correctLevel: QRCode.CorrectLevel.M}); }catch(e){}
+  if (qr && CODE && window.QRCode){
+    if (!qrNode || lastQR !== CODE){
+      qrNode = document.createElement('div'); lastQR = CODE;
+      try{ new QRCode(qrNode, {text: joinUrl(), width:148, height:148, correctLevel: QRCode.CorrectLevel.M}); }
+      catch(e){ qrNode = null; }
+    }
+    if (qrNode) qr.appendChild(qrNode);
   }
-  if (!qr) lastQR = '';
 }
 
 function viewLoading(){
