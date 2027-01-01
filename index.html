@@ -45,6 +45,9 @@ window.FIREBASE_CONFIG = {
   --dead:#6b5c4a;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* press-and-hold must reveal the card, not highlight the words around it */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,select,.canselect{-webkit-user-select:text;user-select:text}
 html,body{margin:0;padding:0;background:var(--ink);color:var(--cream);
   font-family:'Zilla Slab',Georgia,serif;overscroll-behavior:none}
 body{min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -1533,6 +1536,11 @@ document.addEventListener('click', async e => {
 document.addEventListener('pointerdown', e => {
   if (e.target.closest('[data-hold]')){ showRole = true; render(true); }
 });
+// no long-press menu or highlighting on the card either
+['contextmenu','selectstart'].forEach(ev => document.addEventListener(ev, e => {
+  const el = e.target.nodeType === 1 ? e.target : e.target.parentElement;
+  if (showRole || (el && el.closest('[data-hold]'))) e.preventDefault();
+}));
 ['pointerup','pointercancel','pointerleave'].forEach(ev =>
   document.addEventListener(ev, () => { if (showRole){ showRole = false; render(); } }));
 
