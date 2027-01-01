@@ -1,0 +1,1955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#16130f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Woodcrest Secrets — Party Table</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316130f'/%3E%3Crect x='6' y='7' width='9' height='18' rx='2' fill='%233d7fa6'/%3E%3Crect x='17' y='7' width='9' height='18' rx='2' fill='%23c14a2b'/%3E%3C/svg%3E">
+
+<!-- ==================================================================== -->
+<!--  Firebase project: secret-hitler-62e8e. These values identify the      -->
+<!--  project, they do not grant access to it — the database security      -->
+<!--  rules do that. Safe to commit to a public repository.                -->
+<!-- ==================================================================== -->
+<script>
+window.FIREBASE_CONFIG = {
+  apiKey:            "AIzaSyCWo4yq_6SI4OlLD6uUwSer-TxniXohp8c",
+  authDomain:        "secret-hitler-62e8e.firebaseapp.com",
+  databaseURL:       "https://secret-hitler-62e8e-default-rtdb.firebaseio.com",
+  projectId:         "secret-hitler-62e8e",
+  storageBucket:     "secret-hitler-62e8e.firebasestorage.app",
+  messagingSenderId: "296651844995",
+  appId:             "1:296651844995:web:062594e7971bc79781dab6"
+};
+</script>
+<!-- ==================================================================== -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Zilla+Slab:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#16130f;
+  --panel:#221c15;
+  --panel2:#2c251c;
+  --line:#40352a;
+  --cream:#f3e9d6;
+  --cream-dim:#b8a98f;
+  --lib:#3d7fa6;
+  --lib-lt:#5fa8cd;
+  --fas:#c14a2b;
+  --fas-lt:#e2703f;
+  --gold:#d9a441;
+  --dead:#6b5c4a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--ink);color:var(--cream);
+  font-family:'Zilla Slab',Georgia,serif;overscroll-behavior:none}
+body{min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2,h3,.disp{font-family:'Oswald','Arial Narrow',sans-serif;font-weight:600;
+  text-transform:uppercase;letter-spacing:.06em;margin:0}
+button{font-family:'Oswald',sans-serif;font-weight:500;text-transform:uppercase;
+  letter-spacing:.08em;cursor:pointer;border:none;color:inherit;font-size:16px}
+input,select{font-family:'Zilla Slab',serif;font-size:17px}
+a{color:var(--gold)}
+
+/* ---------- shared atoms ---------- */
+.wrap{max-width:520px;margin:0 auto;padding:20px 18px 44px}
+.btn{display:block;width:100%;padding:16px;border-radius:10px;background:var(--gold);
+  color:#241c0c;font-size:17px;margin-top:12px;box-shadow:0 3px 0 #a87d2c}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #a87d2c}
+.btn.ghost{background:transparent;color:var(--cream-dim);border:1px solid var(--line);box-shadow:none}
+.btn.lib{background:var(--lib);color:#fff;box-shadow:0 3px 0 #2b5f7e}
+.btn.fas{background:var(--fas);color:#fff;box-shadow:0 3px 0 #8e3319}
+.btn.sm{width:auto;display:inline-block;padding:9px 16px;font-size:14px;margin:4px 6px 0 0}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.field{width:100%;padding:15px;border-radius:10px;background:#0f0d0a;
+  border:1px solid var(--line);color:var(--cream);margin-top:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:14px}
+.muted{color:var(--cream-dim)}
+.tiny{font-size:13px;line-height:1.5}
+.center{text-align:center}
+.logo{font-family:'Oswald',sans-serif;font-weight:700;letter-spacing:.16em;
+  font-size:clamp(22px,6vw,30px);text-transform:uppercase;color:var(--cream);line-height:1}
+.logo b{color:var(--fas-lt);font-weight:700}
+.rule{height:3px;background:var(--cream);margin:10px 0 4px;opacity:.25}
+.pill{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px;
+  font-family:'Oswald',sans-serif;letter-spacing:.1em;text-transform:uppercase;
+  border:1px solid var(--line);color:var(--cream-dim)}
+.pill.on{background:var(--gold);color:#241c0c;border-color:var(--gold)}
+.err{background:#3a1a12;border:1px solid var(--fas);color:#ffcdb8;
+  padding:12px;border-radius:10px;margin-top:12px;font-size:14px}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.3em;
+  font-weight:700;color:var(--gold)}
+
+/* ---------- policy cards ---------- */
+.pcard{border-radius:10px;padding:14px 8px;text-align:center;font-family:'Oswald',sans-serif;
+  font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#fff;
+  border:2px solid rgba(0,0,0,.35);line-height:1.15;position:relative}
+.pcard.L{background:linear-gradient(160deg,var(--lib-lt),var(--lib))}
+.pcard.F{background:linear-gradient(160deg,var(--fas-lt),var(--fas))}
+.pcard .sub{display:block;font-size:11px;opacity:.85;font-weight:400;letter-spacing:.14em}
+.hand{display:grid;gap:10px;margin-top:14px}
+.hand.n3{grid-template-columns:repeat(3,1fr)}
+.hand.n2{grid-template-columns:repeat(2,1fr)}
+.hand button{padding:22px 6px;font-size:15px}
+
+/* ---------- role card ---------- */
+.role{border-radius:16px;padding:26px 18px;text-align:center;margin-top:16px;
+  border:2px solid rgba(0,0,0,.4)}
+.role.liberal{background:linear-gradient(165deg,#5fa8cd,#2f6c8f)}
+.role.fascist{background:linear-gradient(165deg,#e2703f,#a83a20)}
+.role.hitler{background:linear-gradient(165deg,#d94f36,#6d1b0f)}
+.role .big{font-family:'Oswald',sans-serif;font-weight:700;font-size:34px;
+  letter-spacing:.1em;text-transform:uppercase;color:#fff;line-height:1}
+.role .party{color:rgba(255,255,255,.85);font-size:13px;letter-spacing:.2em;
+  text-transform:uppercase;font-family:'Oswald',sans-serif}
+.hider{border:2px dashed var(--line);border-radius:16px;padding:40px 18px;text-align:center;
+  margin-top:16px;color:var(--cream-dim);font-family:'Oswald',sans-serif;letter-spacing:.1em}
+
+/* ---------- player rows ---------- */
+.prow{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;
+  background:var(--panel2);margin-top:8px;border:1px solid transparent;width:100%;text-align:left}
+.prow.pick{border-color:var(--gold)}
+.prow.me{border-color:#6d5a3c}
+.prow .nm{flex:1;font-size:16px}
+.prow.dead{opacity:.4;text-decoration:line-through}
+.badge{font-family:'Oswald',sans-serif;font-size:10px;letter-spacing:.1em;padding:3px 7px;
+  border-radius:4px;background:var(--line);color:var(--cream)}
+.badge.p{background:var(--gold);color:#241c0c}
+.badge.c{background:var(--cream);color:#241c0c}
+.badge.ja{background:var(--lib);color:#fff}
+.badge.nein{background:var(--fas);color:#fff}
+.badge.dead{background:#000;color:var(--dead)}
+
+/* ---------- vote buttons ---------- */
+.votes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.votes button{padding:44px 6px;border-radius:14px;font-size:clamp(21px,6.4vw,30px);font-weight:700;letter-spacing:.06em}
+.vja{background:var(--lib);color:#fff;box-shadow:0 4px 0 #2b5f7e}
+.vnein{background:var(--fas);color:#fff;box-shadow:0 4px 0 #8e3319}
+
+.tabs{display:flex;gap:8px;padding:10px clamp(10px,2vw,26px) 2px;max-width:1500px;margin:0 auto}
+.tab{flex:1;padding:12px;border-radius:10px;background:var(--panel2);color:var(--cream-dim);
+  border:1px solid var(--line);font-size:14px;position:relative}
+.tab.on{background:var(--gold);color:#241c0c;border-color:var(--gold)}
+.ping{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--fas-lt);
+  margin-left:7px;vertical-align:middle;animation:pulse 1.2s infinite}
+.badge.bot{background:#3a4f63;color:#cfe4f2}
+.xbtn{background:transparent;border:1px solid var(--line);color:var(--cream-dim);
+  border-radius:6px;padding:3px 8px;font-size:10px;letter-spacing:.08em}
+
+/* ---------- BOARD ---------- */
+.board{padding:14px clamp(10px,2vw,26px) 34px;max-width:1500px;margin:0 auto}
+.bhead{display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+  border-bottom:3px solid var(--line);padding-bottom:12px;margin-bottom:16px}
+.bhead .logo{font-size:clamp(20px,2.6vw,34px)}
+.joinbox{margin-left:auto;display:flex;align-items:center;gap:14px}
+.joinbox .code{font-size:clamp(26px,3.6vw,46px)}
+#qr{background:#fff;padding:6px;border-radius:8px;line-height:0}
+#qr img,#qr canvas{display:block;width:74px;height:74px}
+.bgrid{display:grid;grid-template-columns:1.55fr .95fr;gap:clamp(12px,1.6vw,24px);align-items:start}
+@media(max-width:900px){
+  .bgrid{grid-template-columns:minmax(0,1fr)}
+  .bgrid > div:last-child{order:-1}   /* who is who matters most on a small screen */
+}
+.banner{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--gold);
+  border-radius:12px;padding:16px 20px;margin-bottom:16px}
+.banner .t{font-family:'Oswald',sans-serif;font-size:clamp(19px,2.4vw,30px);
+  text-transform:uppercase;letter-spacing:.05em;line-height:1.15}
+.banner .s{color:var(--cream-dim);font-size:15px;margin-top:5px}
+.banner.lib{border-left-color:var(--lib-lt)}
+.warn{background:#3d2a0e;border:1px solid var(--gold);border-left:6px solid var(--gold);
+  color:#ffe4a6;padding:12px 16px;border-radius:10px;margin-bottom:14px;
+  font-family:'Oswald',sans-serif;letter-spacing:.04em;text-transform:uppercase;
+  font-size:clamp(13px,1.5vw,17px);line-height:1.35}
+.warn small{display:block;font-family:'Zilla Slab',serif;text-transform:none;
+  letter-spacing:0;font-size:13px;opacity:.8;margin-top:4px}
+.tally{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.tally > div{border-radius:12px;padding:12px 14px;border:2px solid}
+.tally .ty{border-color:var(--lib);background:rgba(61,127,166,.16)}
+.tally .tn{border-color:var(--fas);background:rgba(193,74,43,.16)}
+.tally .h{font-family:'Oswald',sans-serif;letter-spacing:.12em;text-transform:uppercase;
+  font-size:12px;margin-bottom:8px;opacity:.95}
+.tally .who{font-size:15px;padding:3px 0;line-height:1.3}
+.tally .none{opacity:.45;font-size:14px}
+.tally.sm > div{padding:9px 11px}
+.tally.sm .who{font-size:13px;padding:2px 0}
+.lastvote{margin-top:14px}
+.lastvote .lab{font-family:'Oswald',sans-serif;letter-spacing:.14em;font-size:12px;
+  text-transform:uppercase;color:var(--cream-dim)}
+.banner.fas{border-left-color:var(--fas-lt)}
+
+.track{margin-bottom:14px}
+.track .lab{display:flex;justify-content:space-between;align-items:baseline;
+  font-family:'Oswald',sans-serif;letter-spacing:.14em;font-size:13px;
+  text-transform:uppercase;color:var(--cream-dim);margin-bottom:6px}
+.slots{display:grid;gap:8px;max-width:760px}
+.slots.l{grid-template-columns:repeat(5,minmax(0,1fr))}
+.slots.f{grid-template-columns:repeat(6,minmax(0,1fr))}
+.slot{aspect-ratio:5/7;border-radius:9px;border:2px dashed var(--line);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:4px;font-family:'Oswald',sans-serif;font-size:clamp(8px,2vw,11px);
+  letter-spacing:.06em;text-transform:uppercase;color:var(--cream-dim);line-height:1.2}
+.slot.fill{border-style:solid;border-color:rgba(0,0,0,.4);color:#fff}
+.slot.fill.l{background:linear-gradient(160deg,var(--lib-lt),var(--lib))}
+.slot.fill.f{background:linear-gradient(160deg,var(--fas-lt),var(--fas))}
+.slot .ico{font-size:clamp(15px,4vw,24px);line-height:1;margin-bottom:3px}
+.slot.win{border-color:var(--fas);color:var(--fas-lt)}
+.slot.next{border-color:var(--gold);color:var(--gold);animation:pulse 1.7s infinite}
+@media(max-width:480px){
+  .slots{gap:5px}
+  .slot{padding:2px;letter-spacing:0}   /* room for the longer power names on a phone */
+  .tabs{margin-bottom:10px}
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+
+.tracker{display:flex;align-items:center;gap:10px;margin:14px 0 4px}
+.dots{display:flex;gap:7px}
+.dot{width:15px;height:15px;border-radius:50%;border:2px solid var(--line)}
+.dot.on{background:var(--fas);border-color:var(--fas)}
+.stats{display:flex;gap:18px;font-family:'Oswald',sans-serif;font-size:13px;
+  letter-spacing:.1em;color:var(--cream-dim);text-transform:uppercase;margin-top:12px;flex-wrap:wrap}
+
+.plist{display:grid;grid-template-columns:1fr;gap:7px}
+.pb{display:flex;align-items:center;gap:9px;background:var(--panel2);border-radius:9px;
+  padding:9px 11px;border:2px solid transparent}
+.pb.pres{border-color:var(--gold)}
+.pb.chan{border-color:var(--cream)}
+.pb.nom{border-color:var(--gold);border-style:dashed}
+.pb.dead{opacity:.35}
+.pb .nm{flex:1;font-size:clamp(14px,1.15vw,17px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pb .seat{font-family:'Oswald',sans-serif;font-size:11px;color:var(--cream-dim);
+  width:18px;text-align:center;flex:none}
+
+.log{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:12px 14px;margin-top:14px;max-height:min(38vh,340px);overflow:auto}
+.log div{font-size:14px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05);color:var(--cream-dim)}
+.log div:last-child{border:none}
+.log b{color:var(--cream);font-weight:600}
+
+.reveal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+.rv{border-radius:10px;padding:12px;text-align:center;font-family:'Oswald',sans-serif;
+  text-transform:uppercase;letter-spacing:.05em;color:#fff;font-size:15px}
+.rv small{display:block;font-size:11px;opacity:.85;letter-spacing:.14em}
+.rv.liberal{background:var(--lib)}
+.rv.fascist{background:var(--fas)}
+.rv.hitler{background:#7d1f10;border:2px solid var(--gold)}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--panel2);
+  border:1px solid var(--line);padding:11px 18px;border-radius:99px;font-size:14px;z-index:99;
+  box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.sticky{position:sticky;top:0;background:var(--ink);padding:12px 0 10px;z-index:5;
+  border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.sticky .nm{flex:1;font-family:'Oswald',sans-serif;letter-spacing:.08em;text-transform:uppercase;font-size:15px}
+.grow{flex:1}
+.sheet{position:fixed;inset:0;background:rgba(10,8,6,.94);z-index:80;overflow:auto;padding:22px 18px 40px}
+.kv{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.kv b{font-family:'Oswald',sans-serif;letter-spacing:.06em;min-width:112px;color:var(--gold);font-weight:500}
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap center" style="padding-top:22vh">
+  <div class="logo">Woodcrest <b>Secrets</b></div><div class="rule"></div>
+  <p class="muted">Loading…</p></div></div>
+<script>
+/* If the Firebase or font CDNs are unreachable the module never runs and the
+   page would sit blank. Say something useful instead. */
+window.__booted = false;
+setTimeout(function(){
+  if (window.__booted) return;
+  document.getElementById('app').innerHTML =
+    '<div class="wrap"><div class="logo">Woodcrest <b>Secrets</b></div><div class="rule"></div>' +
+    '<div class="err">This page could not load the libraries it needs (Firebase). ' +
+    'Check the connection and reload — on a restricted café or office network, a phone hotspot usually fixes it.</div></div>';
+}, 9000);
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script type="module">
+/* ===================================================================
+   WOODCREST SECRETS — party table edition
+   (a re-theming of Secret Hitler; internal identifiers keep the
+   original names so the rules engine stays easy to compare)
+   One static page. Board device = shared screen. Players = phones.
+   All game state lives in the database, so any device can be
+   reloaded mid-game and will resume exactly where it left off.
+   =================================================================== */
+
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
+import { getAuth, signInAnonymously, onAuthStateChanged }
+  from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
+import { getDatabase, ref, set, get, update, remove, onValue, onDisconnect, push, serverTimestamp }
+  from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js';
+
+/* ---------------- rules tables ---------------- */
+
+const SETUP = {                     // fas = ordinary Fascists; Hitler is additional
+  5:  {lib:3, fas:1, hitlerKnows:true},
+  6:  {lib:4, fas:1, hitlerKnows:true},
+  7:  {lib:4, fas:2, hitlerKnows:false},
+  8:  {lib:5, fas:2, hitlerKnows:false},
+  9:  {lib:5, fas:3, hitlerKnows:false},
+  10: {lib:6, fas:3, hitlerKnows:false},
+};
+
+function powerTrack(n){
+  if (n <= 6)  return [null, null, 'peek', 'execute', 'execute', 'win'];
+  if (n <= 8)  return [null, 'investigate', 'special', 'execute', 'execute', 'win'];
+  return ['investigate', 'investigate', 'special', 'execute', 'execute', 'win'];
+}
+const POWER_NAME = {
+  investigate:'Peek Through the Blinds', special:'Pass the Clipboard',
+  peek:'Read the Mail', execute:'Eviction', win:'Narcs Win'
+};
+const POWER_ICON = {investigate:'🪟', special:'📋', peek:'📬', execute:'📦', win:'🚓'};
+const POWER_HINT = {
+  investigate:"Look at one player's loyalty card. It reads Neighbor or Narc — the Caller reads as Narc. You may show it or lie about it.",
+  special:'Choose any other player still on the street to be HOA President next. After their term, the clipboard goes back around in the normal order.',
+  peek:'Look at the top three cards in the draw pile, in order. Do not reorder them.',
+  execute:'Choose a player to evict from Woodcrest Drive. They are out of the game. If they are the Caller, the Neighbors win instantly.'
+};
+
+/* ---------------- tiny helpers ---------------- */
+
+const APP = document.querySelector('#app');
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+
+function toast(msg, ms=3000){
+  document.querySelectorAll('.toast').forEach(t=>t.remove());
+  const d = document.createElement('div');
+  d.className='toast'; d.textContent=msg; document.body.appendChild(d);
+  setTimeout(()=>d.remove(), ms);
+}
+
+/* buzz + chime when it becomes your turn — this replaces the text message */
+let audioCtx=null;
+function buzz(){
+  try{ navigator.vibrate && navigator.vibrate([90,60,90]); }catch(e){}
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    [880,1320].forEach((f,i)=>{
+      const t0 = audioCtx.currentTime + i*0.16;
+      const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.type='triangle'; o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.22, t0+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0+0.30);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t0); o.stop(t0+0.32);
+    });
+  }catch(e){}
+}
+let wakeLock=null;
+async function keepAwake(){
+  try{ if ('wakeLock' in navigator && !wakeLock){
+    wakeLock = await navigator.wakeLock.request('screen');
+    wakeLock.addEventListener('release', ()=>{ wakeLock=null; });
+  } }catch(e){}
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') keepAwake(); });
+
+const LOGO = `<div class="logo">Woodcrest <b>Secrets</b></div>`;
+const joinUrl = () => location.origin + location.pathname + '?g=' + CODE;
+
+/* ---------------- app state ---------------- */
+
+const CFG = window.FIREBASE_CONFIG || {};
+const CONFIGURED = !!(CFG.apiKey && CFG.databaseURL);
+let db=null, auth=null, uid=null;
+
+let VIEW = 'home';          // home | board | player | setup
+let CODE = null;
+let IS_BOARD = false;
+let G = {meta:null, players:{}, state:null, votes:{}, log:[]};
+let SECRET = null;          // my private data (role, hand, peek, investigation)
+let HIDDEN = null;          // deck / discard / roles — board device only
+let ERRMSG = '';
+let showRole = false, showRules = false, pendingName = '', pendingChoice = null;
+let boardTab = 'board';   // when the board device is also a player
+let lastTurnKey = null, lastQR = '', lastHtml = '';
+let pointerHeld = false, renderQueued = false, holdTimer = null;   // see render()
+let pendingSend = null, sendTimer = null;                          // action in flight to the board
+let subs = [];
+
+const LS = {
+  get(k){ try{ return localStorage.getItem('wd_'+k); }catch(e){ return null; } },
+  set(k,v){ try{ v==null ? localStorage.removeItem('wd_'+k) : localStorage.setItem('wd_'+k, v); }catch(e){} }
+};
+
+/* ---------------- boot ---------------- */
+
+if (!CONFIGURED){ VIEW='setup'; queueMicrotask(render); }
+else {
+  const fb = initializeApp(CFG);
+  auth = getAuth(fb); db = getDatabase(fb);
+  onAuthStateChanged(auth, u => { if (u){ uid = u.uid; routeFromUrl(); } });
+  signInAnonymously(auth).catch(e => { ERRMSG = authMsg(e); VIEW='home'; render(); });
+  queueMicrotask(render);
+}
+
+function authMsg(e){
+  const c = (e && e.code) || '';
+  if (c.includes('operation-not-allowed') || c.includes('configuration-not-found'))
+    return 'Firebase refused anonymous sign-in. In the Firebase console open Authentication → Sign-in method and enable the "Anonymous" provider.';
+  return 'Could not reach Firebase: ' + (e && e.message ? e.message : 'unknown error');
+}
+
+function routeFromUrl(){
+  const p = new URLSearchParams(location.search);
+  const g = (p.get('g')||'').toUpperCase().replace(/[^A-Z]/g,'');
+  if (g.length === 4){ IS_BOARD = false; VIEW='player'; attach(g); }
+  render();
+}
+
+/* ---------------- subscriptions ---------------- */
+
+function detach(){ subs.forEach(f=>{try{f();}catch(e){}}); subs=[]; }
+
+function attach(code){
+  detach();
+  CODE = code;
+  const base = `games/${code}/public`;
+  const bind = (path, fn) => subs.push(onValue(ref(db, path),
+    s => { fn(s.val()); render(); },
+    e => { console.warn('read denied', path, e.code); }));
+
+  bind(`${base}/meta`,    v => { G.meta = v; });
+  bind(`${base}/players`, v => { G.players = v || {}; });
+  bind(`${base}/state`,   v => { G.state = v; onStateChanged(); });
+  bind(`${base}/votes`,   v => { G.votes = v || {}; if (IS_BOARD) hostCheckVotes(); });
+  bind(`${base}/log`,     v => { G.log = v ? Object.values(v) : []; });
+  subs.push(onValue(ref(db, `games/${code}/secret/${uid}`), s => { SECRET = s.val(); render(); }, ()=>{}));
+
+  if (IS_BOARD){
+    subs.push(onValue(ref(db, `games/${code}/hidden`), s => { HIDDEN = s.val(); }, ()=>{}));
+    subs.push(onValue(ref(db, `${base}/inbox`), s => { const a = s.val(); if (a) hostHandle(a); }, ()=>{}));
+    LS.set('board_code', code);
+  } else {
+    LS.set('play_code', code);
+  }
+  keepAwake();
+}
+
+function onStateChanged(){
+  const s = G.state;
+  if (pendingSend !== null && s && s.seq !== pendingSend){
+    pendingSend = null; clearTimeout(sendTimer);
+  }
+  if (s && byUid(uid)){
+    const key = s.phase + '|' + s.seq + '|' + (myTurn() ? 'ME' : '-');
+    if (myTurn() && lastTurnKey !== null && key !== lastTurnKey) buzz();
+    lastTurnKey = key;
+    // everybody reads their own card during the deal; after that the board
+    // is the default view and your own cards come up when you are needed
+    if (seated() && canBoard())
+      boardTab = (myTurn() || s.phase === 'roles') ? 'me' : 'board';
+  }
+  if (IS_BOARD){ hostTick(); botTick(); }
+}
+
+/* Once three Police Calls are down, confirming the Caller as Block
+   Captain wins outright. This is a fact about the BOARD, never about the
+   nominee — testing who the nominee actually is would announce them. */
+const dangerZone = () => (S().fascist || 0) >= 3;
+
+const seatedBoard = () => IS_BOARD && !!byUid(uid);
+const seated      = () => !!byUid(uid);
+/* every seated player gets the gameboard once the cards are dealt; the board
+   device always has it. Everything the board renders lives in `public`, which
+   all players can read, so this needs no new permissions. */
+const canBoard    = () => IS_BOARD || (seated() && (S().phase || 'lobby') !== 'lobby');
+
+/* ---------------- derived reads ---------------- */
+
+const P = () => Object.entries(G.players||{})
+  .map(([u,p]) => ({uid:u, ...p}))
+  .sort((a,b) => (a.seat||0) - (b.seat||0));
+const alive = () => P().filter(p => p.alive !== false);
+const byUid = u => (G.players||{})[u];
+const nameOf = u => { const p = byUid(u); return p ? p.name : '—'; };
+const S = () => G.state || {};
+const phase = () => S().phase || 'lobby';
+const isPresident = () => S().presidentUid === uid;
+const isChancellor = () => S().chancellorUid === uid;
+const roleOf = u => (HIDDEN && HIDDEN.roles) ? HIDDEN.roles[u] : undefined;
+
+function myTurn(){
+  const s = S(), me = byUid(uid);
+  if (!me || me.alive === false) return false;
+  switch (s.phase){
+    case 'nominate':          return isPresident();
+    case 'vote':              return !(uid in (G.votes||{}));
+    case 'presidentDiscard':  return isPresident();
+    case 'chancellorEnact':   return isChancellor();
+    case 'vetoRequest':       return isPresident();
+    case 'power':             return isPresident();
+    default: return false;
+  }
+}
+
+function eligibleChancellors(){
+  const s = S(), n = alive().length;
+  return alive().filter(p =>
+    p.uid !== s.presidentUid &&
+    p.uid !== s.lastChancellorUid &&
+    (n <= 5 ? true : p.uid !== s.lastPresidentUid)
+  );
+}
+
+/* ===================================================================
+   HOST ENGINE — runs only on the board device
+   =================================================================== */
+
+const hRef = p => ref(db, `games/${CODE}/${p}`);
+let hostBusy = false, pendingTimer = null;
+
+const hostWrite = patch => update(ref(db, `games/${CODE}`), patch);
+const hostLog   = text  => push(hRef('public/log'), {t: Date.now(), text});
+const getHidden = async () => (await get(hRef('hidden'))).val() || {deck:[], discard:[], roles:{}};
+
+setInterval(() => { if (CODE && IS_BOARD) set(hRef('public/meta/hostSeen'), serverTimestamp()); }, 5000);
+
+/* --- inbox: player actions arrive here; the board validates and applies --- */
+let retryTimer = null;
+async function hostHandle(a, tries){
+  if (hostBusy){                       // busy right now — come back, do not drop it
+    if ((tries || 0) > 30) return;
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(() => hostHandle(a, (tries || 0) + 1), 200);
+    return;
+  }
+  hostBusy = true;
+  try{
+    await remove(hRef('public/inbox'));
+    const s = S();
+    if (!s || !a || !a.type) return;
+
+    if (a.type === 'nominate' && s.phase === 'nominate' && a.from === s.presidentUid){
+      if (eligibleChancellors().some(p => p.uid === a.target)) await doNominate(a.target);
+    }
+    else if (a.type === 'discard' && s.phase === 'presidentDiscard' && a.from === s.presidentUid){
+      await doPresidentDiscard(a.index);
+    }
+    else if (a.type === 'enact' && s.phase === 'chancellorEnact' && a.from === s.chancellorUid){
+      await doChancellorEnact(a.index);
+    }
+    else if (a.type === 'vetoAsk' && s.phase === 'chancellorEnact'
+             && a.from === s.chancellorUid && s.vetoUnlocked && s.veto !== 'refused'){
+      await hostWrite({'public/state': {...s, phase:'vetoRequest', seq:s.seq+1,
+        message:`Block Captain ${nameOf(s.chancellorUid)} moves to VETO both cards. The HOA President must respond.`}});
+      await hostLog(`Block Captain **${nameOf(s.chancellorUid)}** proposed a veto.`);
+    }
+    else if (a.type === 'vetoAnswer' && s.phase === 'vetoRequest' && a.from === s.presidentUid){
+      await doVetoAnswer(!!a.agree);
+    }
+    else if (a.type === 'power' && s.phase === 'power' && a.from === s.presidentUid){
+      await doPower(a.target);
+    }
+    else if (a.type === 'ack' && s.phase === 'power' && a.from === s.presidentUid){
+      await doPowerAck();
+    }
+  } catch(e){ console.error('host action failed', e); }
+  finally { hostBusy = false; }
+}
+
+/* --- deck --- */
+async function drawFrom(need){
+  const h = await getHidden();
+  let reshuffled = false;
+  if (h.deck.length < need){
+    h.deck = shuffle(h.deck.concat(h.discard || []));
+    h.discard = [];
+    reshuffled = true;
+  }
+  return {h, reshuffled};
+}
+
+/* --- start --- */
+async function hostStart(){
+  const players = P();
+  const n = players.length;
+  if (!SETUP[n]) { toast('Woodcrest Secrets needs between 5 and 10 players.'); return; }
+  const cfg = SETUP[n];
+
+  const roles = [].concat(Array(cfg.lib).fill('liberal'), Array(cfg.fas).fill('fascist'), ['hitler']);
+  shuffle(roles);
+  const assign = {};
+  players.forEach((p,i) => assign[p.uid] = roles[i]);
+
+  const fascistUids = players.filter(p => assign[p.uid]==='fascist').map(p=>p.uid);
+  const hitlerUid   = players.find(p => assign[p.uid]==='hitler').uid;
+
+  const patch = {};
+  players.forEach(p => {
+    const r = assign[p.uid];
+    let allies = [];
+    if (r === 'fascist')
+      allies = fascistUids.filter(u=>u!==p.uid).map(nameOf).concat(nameOf(hitlerUid) + '  ·  THE CALLER');
+    if (r === 'hitler' && cfg.hitlerKnows)
+      allies = fascistUids.map(nameOf);
+    patch['secret/'+p.uid] = {
+      role: r,
+      party: r === 'liberal' ? 'Neighbor' : 'Narc',
+      allies,
+      note: r === 'hitler'
+        ? (cfg.hitlerKnows
+            ? 'You know your fellow Narc, and they know you.'
+            : 'You do NOT know who the Narcs are — but they know you. Stay quiet.')
+        : r === 'fascist'
+          ? 'You know every Narc and who the Caller is.'
+          : 'You know nothing about anyone. Good luck.'
+    };
+  });
+
+  const deck = shuffle([].concat(Array(6).fill('L'), Array(11).fill('F')));
+  const first = players[Math.floor(Math.random()*players.length)].uid;
+
+  patch['hidden'] = {deck, discard: [], roles: assign};
+  patch['public/votes'] = null;
+  patch['public/inbox'] = null;
+  patch['public/log'] = null;
+  patch['public/state'] = {
+    phase:'roles', seq:1, playerCount:n,
+    presidentUid:first, nomineeUid:null, chancellorUid:null,
+    lastPresidentUid:null, lastChancellorUid:null,
+    electionTracker:0, liberal:0, fascist:0,
+    vetoUnlocked:false, veto:'none',
+    deckCount:deck.length, discardCount:0,
+    nextPresidentOverride:null, resumeAfterSpecial:null,
+    investigated:{}, power:null, powerTarget:null,
+    lastEnacted:null, winner:null, winReason:null, reveal:null, govHistory:[], lastVote:null,
+    voteResults:null, votePassed:null,
+    message:'Everyone: open your phone and read your secret loyalty card.',
+    startedAt: Date.now()
+  };
+  await hostWrite(patch);
+  await hostLog(`The HOA is in session — **${n}** players: ${cfg.lib} Neighbors, ${cfg.fas} Narc${cfg.fas>1?'s':''} and the Caller.`);
+  await hostLog(`**${nameOf(first)}** is the first HOA President.`);
+}
+
+async function hostBeginFirstRound(){
+  const s = S();
+  await hostWrite({'public/state': {...s, phase:'nominate', seq:s.seq+1,
+    message:`The HOA President, ${nameOf(s.presidentUid)}, must name a Block Captain.`}});
+}
+
+/* --- nomination & election --- */
+async function doNominate(target){
+  const s = S();
+  await hostWrite({
+    'public/votes': null,
+    'public/state': {...s, phase:'vote', nomineeUid:target, seq:s.seq+1, voteResults:null,
+      message:`${nameOf(target)} is named Block Captain. The street must vote to confirm.`}
+  });
+  await hostLog(`**${nameOf(s.presidentUid)}** named **${nameOf(target)}** as Block Captain.`);
+}
+
+function hostCheckVotes(){
+  const s = S();
+  if (!s || s.phase !== 'vote' || hostBusy) return;
+  if (alive().every(p => p.uid in (G.votes||{}))) tallyVotes();
+}
+
+async function tallyVotes(){
+  if (hostBusy) return; hostBusy = true;
+  try{
+    const s = S();
+    const living = alive();
+    const ja = living.filter(p => G.votes[p.uid] === true).length;
+    const passed = ja * 2 > living.length;
+    const results = {}; living.forEach(p => results[p.uid] = G.votes[p.uid] === true);
+    const yes = living.filter(p => results[p.uid]).map(p => p.name);
+    const no  = living.filter(p => !results[p.uid]).map(p => p.name);
+    // kept on the state so the breakdown stays on the board for the whole round
+    const lastVote = {results, passed, ja, total: living.length,
+                      pres: s.presidentUid, chan: s.nomineeUid};
+    await hostWrite({'public/state': {...s, phase:'voteReveal', seq:s.seq+1,
+      voteResults: results, votePassed: passed, jaCount: ja, totalVoters: living.length,
+      lastVote,
+      message: passed
+        ? `CONFIRMED — ${ja} Yep to ${living.length-ja} Nope.`
+        : `REJECTED — ${ja} Yep to ${living.length-ja} Nope.`}});
+    await hostLog(`Vote on **${nameOf(s.presidentUid)}** / **${nameOf(s.nomineeUid)}**: `
+      + `${passed?'CONFIRMED':'REJECTED'} (${ja}–${living.length-ja}). `
+      + `Yep: ${yes.join(', ') || 'nobody'}. Nope: ${no.join(', ') || 'nobody'}.`);
+  } finally { hostBusy = false; }
+}
+
+async function afterVoteReveal(){
+  if (hostBusy) return; hostBusy = true;
+  try{
+    const s = S();
+    if (s.phase !== 'voteReveal') return;
+    if (s.votePassed){
+      if (s.fascist >= 3 && roleOf(s.nomineeUid) === 'hitler'){
+        return endGame('fascist', `${nameOf(s.nomineeUid)} was the Caller, confirmed as Block Captain after three Police Calls.`, s);
+      }
+      await beginLegislative({...s, chancellorUid: s.nomineeUid,
+        lastPresidentUid: s.presidentUid, lastChancellorUid: s.nomineeUid,
+        electionTracker: 0, veto:'none'});
+    } else {
+      const tracker = s.electionTracker + 1;
+      await hostLog(`The Leaf Pile grows to **${tracker} of 3**.`);
+      if (tracker >= 3) return chaos({...s, electionTracker: tracker});
+      await advance({...s, electionTracker: tracker, chancellorUid:null, nomineeUid:null});
+    }
+  } finally { hostBusy = false; }
+}
+
+/* --- legislative session --- */
+async function beginLegislative(s){
+  const {h, reshuffled} = await drawFrom(3);
+  if (reshuffled) await hostLog('Draw pile ran low — the discarded cards were shuffled back in.');
+  const hand = h.deck.splice(0,3);
+  h.hands = {[s.presidentUid]: hand};      // board-readable copy; secret/* is write-only for the board
+  await hostWrite({
+    'hidden': h,
+    ['secret/'+s.presidentUid+'/hand']: hand,
+    ['secret/'+s.chancellorUid+'/hand']: null,
+    'public/state': {...s, phase:'presidentDiscard', seq:s.seq+1,
+      deckCount:h.deck.length, discardCount:(h.discard||[]).length,
+      message:`The HOA President, ${nameOf(s.presidentUid)}, draws three cards and discards one. No talking.`}
+  });
+  await hostLog(`HOA meeting: **${nameOf(s.presidentUid)}** and **${nameOf(s.chancellorUid)}**.`);
+}
+
+async function doPresidentDiscard(i){
+  const s = S();
+  const h = await getHidden();
+  const hand = (h.hands || {})[s.presidentUid] || [];
+  if (hand.length !== 3 || i<0 || i>=hand.length) return;
+  const kept = hand.filter((_,k)=>k!==i);
+  h.discard = (h.discard||[]).concat(hand[i]);
+  h.hands = {[s.chancellorUid]: kept};
+  await hostWrite({
+    'hidden': h,
+    ['secret/'+s.presidentUid+'/hand']: null,
+    ['secret/'+s.chancellorUid+'/hand']: kept,
+    'public/state': {...s, phase:'chancellorEnact', seq:s.seq+1, discardCount:h.discard.length,
+      message:`Block Captain ${nameOf(s.chancellorUid)} must play one of two cards.`
+        + (s.vetoUnlocked ? ' Veto power is in play.' : '')}
+  });
+}
+
+async function doChancellorEnact(i){
+  const s = S();
+  const h = await getHidden();
+  const hand = (h.hands || {})[s.chancellorUid] || [];
+  if (hand.length !== 2 || i<0 || i>=hand.length) return;
+  h.discard = (h.discard||[]).concat(hand.filter((_,k)=>k!==i));
+  h.hands = null;
+  await enactPolicy(hand[i], {...s}, h, false);
+}
+
+async function doVetoAnswer(agree){
+  const s = S();
+  if (!agree){
+    await hostWrite({'public/state': {...s, phase:'chancellorEnact', seq:s.seq+1, veto:'refused',
+      message:`The HOA President, ${nameOf(s.presidentUid)}, REFUSED the veto — the Block Captain must play a card.`}});
+    await hostLog(`**${nameOf(s.presidentUid)}** refused the veto.`);
+    return;
+  }
+  const h = await getHidden();
+  const hand = (h.hands || {})[s.chancellorUid] || [];
+  h.discard = (h.discard||[]).concat(hand);
+  h.hands = null;
+  const tracker = s.electionTracker + 1;
+  await hostWrite({'hidden': h, ['secret/'+s.chancellorUid+'/hand']: null});
+  await hostLog(`**Veto agreed.** Both cards discarded; the Leaf Pile grows to **${tracker} of 3**.`);
+  const ns = {...s, electionTracker: tracker, discardCount: h.discard.length, veto:'none'};
+  if (tracker >= 3) return chaos(ns);
+  await advance({...ns, chancellorUid:null, nomineeUid:null});
+}
+
+/* --- enacting a policy --- */
+async function enactPolicy(policy, s, h, viaChaos){
+  h.hands = null;
+  s.lastEnacted = policy;
+  s.govHistory = (s.govHistory || []).concat([
+    {p: s.presidentUid || null, c: viaChaos ? null : (s.chancellorUid || null), e: policy, chaos: !!viaChaos}
+  ]);
+  botObserveEnact(s, policy, viaChaos);
+  if (policy === 'L') s.liberal += 1; else s.fascist += 1;
+  s.vetoUnlocked = s.fascist >= 5;
+  s.deckCount = h.deck.length;
+  s.discardCount = (h.discard||[]).length;
+
+  const clear = {'hidden': h};
+  if (s.presidentUid)  clear['secret/'+s.presidentUid+'/hand'] = null;
+  if (s.chancellorUid) clear['secret/'+s.chancellorUid+'/hand'] = null;
+  await hostWrite(clear);
+  await hostLog(`A **${policy==='L'?'Leaf Bag':'Police Call'}** is played — Leaf Bags ${s.liberal}, Police Calls ${s.fascist}.`);
+
+  if (s.liberal >= 5) return endGame('liberal', 'Five Leaf Bags were played.', s);
+  if (s.fascist >= 6) return endGame('fascist', 'Six Police Calls were played.', s);
+
+  const pw = policy === 'F' ? powerTrack(s.playerCount)[s.fascist-1] : null;
+  if (pw && pw !== 'win' && !viaChaos){
+    const usable = pw !== 'investigate'
+      || alive().some(p => p.uid !== s.presidentUid && !(s.investigated||{})[p.uid]);
+    if (usable){
+      const ns = {...s, phase:'power', power:pw, powerTarget:null, seq:s.seq+1,
+        message:`HOA Power — ${POWER_NAME[pw]}. The HOA President, ${nameOf(s.presidentUid)}, must act.`};
+      const w = {};
+      if (pw === 'peek'){
+        if (h.deck.length < 3){                    // top three must actually exist
+          h.deck = shuffle(h.deck.concat(h.discard || []));
+          h.discard = [];
+          ns.deckCount = h.deck.length; ns.discardCount = 0;
+          w['hidden'] = h;
+          await hostLog('Draw pile ran low — the discards were shuffled back in.');
+        }
+        w['secret/'+s.presidentUid+'/peek'] = h.deck.slice(0,3);
+      }
+      w['public/state'] = ns;
+      await hostWrite(w);
+      await hostLog(`HOA Power unlocked: **${POWER_NAME[pw]}**.`);
+      return;
+    }
+    await hostLog('Nobody left to spy on — Peek Through the Blinds is skipped.');
+  }
+  if (pw && pw !== 'win' && viaChaos)
+    await hostLog('It is a Block Party, so the HOA power is ignored.');
+  await advance({...s, chancellorUid:null, nomineeUid:null});
+}
+
+async function chaos(s){
+  const {h, reshuffled} = await drawFrom(1);
+  if (reshuffled) await hostLog('Draw pile ran low — the discarded cards were shuffled back in.');
+  const top = h.deck.shift();
+  await hostLog('**Block Party!** The top card is played immediately and all term limits reset.');
+  await enactPolicy(top, {...s, electionTracker:0,
+    lastPresidentUid:null, lastChancellorUid:null,
+    chancellorUid:null, nomineeUid:null}, h, true);
+}
+
+/* --- presidential powers --- */
+async function doPower(target){
+  const s = S();
+  const t = byUid(target);
+  if (!t || t.alive === false || target === s.presidentUid) return;
+
+  if (s.power === 'investigate'){
+    if ((s.investigated||{})[target]) return;
+    const party = roleOf(target) === 'liberal' ? 'Neighbor' : 'Narc';
+    await hostWrite({
+      ['secret/'+s.presidentUid+'/investigation']: {name: t.name, party},
+      'public/state': {...s, powerTarget: target, seq:s.seq+1,
+        investigated: {...(s.investigated||{}), [target]: true},
+        message:`The HOA President is peeking through ${t.name}'s blinds.`}
+    });
+    await hostLog(`**${nameOf(s.presidentUid)}** peeked through the blinds at **${t.name}**. Only the HOA President saw the card.`);
+    return;
+  }
+  if (s.power === 'special'){
+    await hostLog(`**${nameOf(s.presidentUid)}** passed the clipboard — **${t.name}** is the next HOA President.`);
+    return advance({...s, power:null, powerTarget:null, chancellorUid:null, nomineeUid:null,
+      nextPresidentOverride: target, resumeAfterSpecial: normalNext(s.presidentUid)});
+  }
+  if (s.power === 'execute'){
+    await hostWrite({['public/players/'+target+'/alive']: false});
+    await hostLog(`**${nameOf(s.presidentUid)}** evicted **${t.name}**.`);
+    if (roleOf(target) === 'hitler')
+      return endGame('liberal', `${t.name} was the Caller. The Neighbors win.`, {...s, power:null});
+    const ns = {...s, power:null, powerTarget:null, chancellorUid:null, nomineeUid:null};
+    if (ns.lastChancellorUid === target) ns.lastChancellorUid = null;
+    if (ns.lastPresidentUid === target)  ns.lastPresidentUid = null;
+    return advance(ns);
+  }
+}
+
+async function doPowerAck(){
+  const s = S();
+  await hostWrite({
+    ['secret/'+s.presidentUid+'/peek']: null,
+    ['secret/'+s.presidentUid+'/investigation']: null
+  });
+  if (s.power === 'peek') await hostLog(`**${nameOf(s.presidentUid)}** read the mail: the top three cards.`);
+  await advance({...s, power:null, powerTarget:null, chancellorUid:null, nomineeUid:null});
+}
+
+/* --- turn order --- */
+function normalNext(fromUid){
+  const order = P();                       // seat order, dead included for rotation
+  const i = order.findIndex(p => p.uid === fromUid);
+  for (let k=1; k<=order.length; k++){
+    const c = order[(i+k+order.length) % order.length];
+    if (c.alive !== false) return c.uid;
+  }
+  return fromUid;
+}
+
+async function advance(s){
+  let next, ns = {...s};
+  if (ns.nextPresidentOverride && byUid(ns.nextPresidentOverride) && byUid(ns.nextPresidentOverride).alive !== false){
+    next = ns.nextPresidentOverride; ns.nextPresidentOverride = null;
+  } else if (ns.resumeAfterSpecial){
+    const r = byUid(ns.resumeAfterSpecial);
+    next = (r && r.alive !== false) ? ns.resumeAfterSpecial : normalNext(ns.resumeAfterSpecial);
+    ns.resumeAfterSpecial = null; ns.nextPresidentOverride = null;
+  } else {
+    next = normalNext(ns.presidentUid);
+  }
+  Object.assign(ns, {presidentUid: next, phase:'nominate', seq: s.seq+1,
+    nomineeUid:null, chancellorUid:null, voteResults:null, votePassed:null, veto:'none',
+    message:`${nameOf(next)} is now HOA President and must name a Block Captain.`});
+  await hostWrite({'public/votes': null, 'public/state': ns});
+}
+
+async function endGame(winner, reason, s){
+  const st = s || S();
+  const reveal = {};
+  P().forEach(p => reveal[p.uid] = {name: p.name, role: roleOf(p.uid) || 'liberal'});
+  const clear = {};
+  P().forEach(p => { clear['secret/'+p.uid+'/hand'] = null; clear['secret/'+p.uid+'/peek'] = null; });
+  await hostWrite({...clear, 'public/state': {...st, phase:'gameover', seq:st.seq+1,
+    winner, winReason: reason, reveal, message: reason}});
+  await hostLog(`**${winner === 'liberal' ? 'The Neighbors win.' : 'The Narcs win.'}** ${reason}`);
+}
+
+/* the vote reveal auto-advances so nobody has to babysit the board */
+function hostTick(){
+  const s = S(); if (!s) return;
+  clearTimeout(pendingTimer);
+  if (s.phase === 'voteReveal'){
+    const seq = s.seq;
+    pendingTimer = setTimeout(() => {
+      if (S().phase === 'voteReveal' && S().seq === seq) afterVoteReveal();
+    }, 11000);
+  }
+}
+/* ===================================================================
+   COMPUTER PLAYERS
+   Bots live on the board device (the only one that can see roles and
+   the deck), but each bot only ever reasons from what its own role is
+   entitled to know: its own card, its team if it has one, anything it
+   investigated, and the public record of who governed and what came out.
+   =================================================================== */
+
+const BOT_NAMES = ['Doug','Linda','Gary','Barb','Ron','Carol','Dale','Peggy','Steve','Nancy'];
+
+let BOTMEM = {};                     // board-local; rebuilt from scratch on reload
+const mem = u => (BOTMEM[u] = BOTMEM[u] || {conf:{}, bump:{}});
+const rpick = a => a[Math.floor(Math.random()*a.length)];
+
+/* what this bot is legitimately allowed to know about other people */
+function botKnows(u){
+  const role = roleOf(u), n = S().playerCount, conf = {};
+  conf[u] = role === 'liberal' ? 'L' : 'F';
+  if (role === 'fascist')
+    P().forEach(p => { if (roleOf(p.uid) !== 'liberal') conf[p.uid] = 'F'; });
+  if (role === 'hitler' && SETUP[n] && SETUP[n].hitlerKnows)
+    P().forEach(p => { if (roleOf(p.uid) === 'fascist') conf[p.uid] = 'F'; });
+  return Object.assign(conf, mem(u).conf);
+}
+
+/* how fascist each player looks from this bot's seat (liberal perspective) */
+function botSusp(u){
+  const s = S(), sc = {};
+  P().forEach(p => sc[p.uid] = 0);
+  (s.govHistory || []).forEach(g => {
+    if (g.chaos) return;
+    if (g.e === 'F'){ if (g.p) sc[g.p] += 1.0; if (g.c) sc[g.c] += 1.6; }
+    else            { if (g.p) sc[g.p] -= 0.8; if (g.c) sc[g.c] -= 1.2; }
+  });
+  Object.entries(mem(u).bump).forEach(([k,v]) => sc[k] = (sc[k]||0) + v);
+  Object.entries(botKnows(u)).forEach(([k,v]) => sc[k] = v === 'F' ? 99 : -99);
+  sc[u] = -99;
+  return sc;
+}
+
+/* does this bot want a Fascist policy on the board right now? */
+function botWantsFascist(u){
+  const r = roleOf(u), s = S();
+  if (r === 'fascist') return true;
+  if (r === 'hitler')  return s.fascist >= 3;      // blend in early, push once it matters
+  return false;
+}
+
+/* ---------------- decisions ---------------- */
+
+function botVote(u){
+  const s = S(), role = roleOf(u), conf = botKnows(u);
+  const pres = s.presidentUid, cand = s.nomineeUid;
+  if (u === cand) return true;
+
+  if (role === 'fascist'){
+    if (roleOf(cand) === 'hitler' && s.fascist >= 3) return true;           // outright win
+    if (conf[cand] === 'F' && conf[pres] === 'F')    return true;
+    if (s.electionTracker === 2)                     return Math.random() < 0.3;  // chaos favours them
+    if (conf[cand] === 'F')                          return Math.random() < 0.8;
+    return Math.random() < 0.45;
+  }
+
+  const sc = botSusp(u), m = mem(u);
+  if (sc[cand] >= 99 || sc[pres] >= 99) return false;
+  let score = sc[pres] * 0.7 + sc[cand] * 1.0;
+  if (m.peek) score -= m.peek.filter(c => c === 'L').length * 0.5;
+  if (s.electionTracker === 2) score -= 1.7;                                // chaos is worse for liberals
+  if (s.fascist >= 3 && conf[cand] !== 'L') score += 0.7;                   // the Caller could be anyone
+  return score < 0.8 + (Math.random() * 0.9 - 0.45);
+}
+
+function botNominate(u){
+  const s = S(), role = roleOf(u), el = eligibleChancellors();
+  if (!el.length) return null;
+  if (role === 'fascist'){
+    const hit = el.find(p => roleOf(p.uid) === 'hitler');
+    if (hit && s.fascist >= 3) return hit.uid;                              // go for the win
+    const mates = el.filter(p => roleOf(p.uid) === 'fascist');
+    if (mates.length && Math.random() < 0.5) return rpick(mates).uid;
+    if (hit && Math.random() < 0.3) return hit.uid;                         // build Hitler's credibility
+  }
+  const sc = botSusp(u);
+  const sorted = el.slice().sort((a,b) => sc[a.uid] - sc[b.uid]);
+  return sorted[Math.random() < 0.78 ? 0 : Math.min(1, sorted.length-1)].uid;
+}
+
+function botDiscard(u, hand){
+  const drop = botWantsFascist(u) ? 'L' : 'F';
+  const i = hand.indexOf(drop);
+  return i >= 0 ? i : 0;
+}
+
+function botEnact(u, hand){
+  const s = S(), want = botWantsFascist(u) ? 'F' : 'L';
+  const i = hand.indexOf(want);
+  if (i >= 0) return {index: i};
+  if (s.vetoUnlocked && s.veto !== 'refused') return {veto: true};          // forced into the wrong policy
+  return {index: 0};
+}
+
+function botVetoAnswer(u){
+  const passed = mem(u).passed || [];
+  const unwanted = botWantsFascist(u) ? 'L' : 'F';
+  if (passed.length === 2)
+    return passed.every(c => c === unwanted) ? true : Math.random() < 0.15;
+  return Math.random() < 0.35;
+}
+
+async function botPower(s, u){
+  const role = roleOf(u), conf = botKnows(u), sc = botSusp(u);
+  const others = alive().filter(p => p.uid !== u);
+
+  if (s.power === 'peek'){
+    const pk = ((await getHidden()).deck || []).slice(0, 3);
+    if (pk.length) mem(u).peek = pk;
+    return botSend({type:'ack', from:u});
+  }
+
+  if (s.power === 'investigate'){
+    if (s.powerTarget){                       // already looked — remember it and move on
+      mem(u).conf[s.powerTarget] = roleOf(s.powerTarget) === 'liberal' ? 'L' : 'F';
+      return botSend({type:'ack', from:u});
+    }
+    const legal = others.filter(p => !(s.investigated||{})[p.uid]);
+    if (!legal.length) return;
+    const fresh = legal.filter(p => conf[p.uid] === undefined);
+    const pool = fresh.length ? fresh : legal;
+    const t = role === 'fascist' ? rpick(pool)
+            : pool.slice().sort((a,b) => sc[b.uid] - sc[a.uid])[0];
+    return botSend({type:'power', from:u, target:t.uid});
+  }
+
+  if (s.power === 'special'){
+    let t;
+    if (role === 'fascist'){
+      const mates = others.filter(p => roleOf(p.uid) === 'fascist');
+      t = mates.length ? rpick(mates)
+        : (others.find(p => roleOf(p.uid) === 'hitler') || rpick(others));
+    } else {
+      t = others.slice().sort((a,b) => sc[a.uid] - sc[b.uid])[0];
+    }
+    return botSend({type:'power', from:u, target:t.uid});
+  }
+
+  if (s.power === 'execute'){
+    let t;
+    if (role === 'fascist'){
+      const libs = others.filter(p => roleOf(p.uid) === 'liberal');
+      const safe = others.filter(p => roleOf(p.uid) !== 'hitler');          // never shoot your own Caller
+      t = libs.length ? libs.slice().sort((a,b) => sc[a.uid] - sc[b.uid])[0]
+        : (safe.length ? rpick(safe) : rpick(others));
+    } else {
+      t = others.slice().sort((a,b) => sc[b.uid] - sc[a.uid])[0];
+    }
+    return botSend({type:'power', from:u, target:t.uid});
+  }
+}
+
+/* --- inference the bots draw from their own turns --- */
+
+function botObserveEnact(s, policy, viaChaos){
+  if (viaChaos) return;
+  const pres = s.presidentUid, chan = s.chancellorUid;
+  const pm = pres && BOTMEM[pres];
+  if (pm && pm.passed && chan){
+    // a Block Captain handed two Leaf Bags who plays a Police Call has no excuse
+    if (pm.passed.length === 2 && pm.passed.every(c => c === 'L') && policy === 'F')
+      mem(pres).conf[chan] = 'F';
+    pm.passed = null;
+  }
+  Object.keys(BOTMEM).forEach(u => { if (BOTMEM[u].peek) BOTMEM[u].peek = null; });
+}
+
+/* ---------------- scheduling ---------------- */
+
+let botTimer = null, botLock = '', voteLock = '';
+
+function actingUid(s){
+  switch (s.phase){
+    case 'nominate': case 'presidentDiscard': case 'vetoRequest': case 'power':
+      return s.presidentUid;
+    case 'chancellorEnact':
+      return s.chancellorUid;
+    default: return null;
+  }
+}
+
+async function botSend(action){
+  for (let i = 0; i < 40; i++){
+    if (!hostBusy){ await hostHandle(action); return; }
+    await new Promise(r => setTimeout(r, 120));
+  }
+}
+
+function botTick(){
+  if (!IS_BOARD) return;
+  const s = S();
+  if (!s || !HIDDEN || !HIDDEN.roles) return;
+  const key = s.phase + '|' + s.seq;
+
+  if (s.phase === 'vote'){
+    if (voteLock === key) return;
+    voteLock = key;
+    alive().filter(p => p.bot && !(p.uid in (G.votes||{}))).forEach((p, i) => {
+      setTimeout(() => {
+        const now = S();
+        if (!now || now.seq !== s.seq || now.phase !== 'vote') return;
+        if (p.uid in (G.votes||{})) return;
+        set(hRef('public/votes/' + p.uid), botVote(p.uid)).catch(()=>{});
+      }, 900 + i * 500 + Math.random() * 900);
+    });
+    return;
+  }
+
+  if (botLock === key) return;
+  const actor = actingUid(s);
+  const p = actor && byUid(actor);
+  if (!p || !p.bot) return;
+  botLock = key;
+  clearTimeout(botTimer);
+  botTimer = setTimeout(() => {
+    const now = S();
+    if (!now || now.seq !== s.seq || now.phase !== s.phase) return;
+    botAct(now, actor).catch(e => console.error('bot failed', e));
+  }, 1200 + Math.random() * 1500);
+}
+
+async function botAct(s, u){
+  switch (s.phase){
+    case 'nominate': {
+      const t = botNominate(u);
+      if (t) await botSend({type:'nominate', from:u, target:t});
+      return;
+    }
+    case 'presidentDiscard': {
+      const hand = ((await getHidden()).hands || {})[u] || [];
+      if (hand.length !== 3) return;
+      const i = botDiscard(u, hand);
+      mem(u).passed = hand.filter((_,k) => k !== i);
+      await botSend({type:'discard', from:u, index:i});
+      return;
+    }
+    case 'chancellorEnact': {
+      const hand = ((await getHidden()).hands || {})[u] || [];
+      if (hand.length !== 2) return;
+      // being handed two of the wrong colour says something about the HOA President
+      if (s.presidentUid){
+        const b = mem(u).bump;
+        if (hand.every(c => c === 'F')) b[s.presidentUid] = (b[s.presidentUid]||0) + 2.0;
+        if (hand.every(c => c === 'L')) b[s.presidentUid] = (b[s.presidentUid]||0) - 1.2;
+      }
+      const d = botEnact(u, hand);
+      await botSend(d.veto ? {type:'vetoAsk', from:u} : {type:'enact', from:u, index:d.index});
+      return;
+    }
+    case 'vetoRequest':
+      await botSend({type:'vetoAnswer', from:u, agree: botVetoAnswer(u)});
+      return;
+    case 'power':
+      await botPower(s, u);
+      return;
+  }
+}
+
+/* ---------------- lobby management ---------------- */
+
+async function addBot(){
+  const taken = P().map(p => (p.name||'').toLowerCase());
+  const name = BOT_NAMES.find(n => !taken.includes(n.toLowerCase())) || ('CPU ' + (P().length+1));
+  let n = 1; while (byUid('bot' + n)) n++;
+  await set(hRef('public/players/bot' + n), {name, seat: Date.now(), alive:true, online:true, bot:true});
+}
+async function removeBot(u){
+  if (!byUid(u) || !byUid(u).bot) return;
+  await remove(hRef('public/players/' + u));
+}
+/* ===================================================================
+   VIEWS + ACTIONS
+   =================================================================== */
+
+async function createGame(){
+  let code = '';
+  for (let tries=0; tries<12; tries++){
+    code = Array.from({length:4}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
+    const snap = await get(ref(db, `games/${code}/public/meta`));
+    if (!snap.exists()) break;
+  }
+  await set(ref(db, `games/${code}/public/meta`), {hostUid: uid, code, createdAt: Date.now(), hostSeen: Date.now()});
+  await set(ref(db, `games/${code}/public/state`), {phase:'lobby', seq:0, message:'Waiting for players to join.'});
+  IS_BOARD = true; VIEW = 'board';
+  attach(code);
+  history.replaceState(null, '', location.pathname);
+  render();
+}
+
+async function resumeBoard(code){
+  const snap = await get(ref(db, `games/${code}/public/meta`));
+  if (!snap.exists()){ LS.set('board_code', null); ERRMSG = 'That game no longer exists.'; render(); return; }
+  if (snap.val().hostUid !== uid){ ERRMSG = 'This device is no longer the board for that game.'; render(); return; }
+  IS_BOARD = true; VIEW = 'board'; attach(code); render();
+}
+
+async function tryJoin(code, name){
+  ERRMSG = '';
+  code = (code||'').toUpperCase().replace(/[^A-Z]/g,'');
+  if (code.length !== 4){ ERRMSG = 'Enter the four-letter game code shown on the board.'; render(); return; }
+  const snap = await get(ref(db, `games/${code}/public/meta`));
+  if (!snap.exists()){ ERRMSG = 'No game found with that code.'; render(); return; }
+  IS_BOARD = false; VIEW = 'player';
+  attach(code);
+  if (name) await claimSeat(name);
+  render();
+}
+
+async function claimSeat(name){
+  name = (name||'').trim().slice(0,16);
+  if (!name){ ERRMSG = 'Please enter the name everyone knows you by.'; render(); return; }
+  const st = (await get(ref(db, `games/${CODE}/public/state`))).val();
+  if (st && st.phase !== 'lobby'){ ERRMSG = 'That game has already started.'; render(); return; }
+  const me = ref(db, `games/${CODE}/public/players/${uid}`);
+  await set(me, {name, seat: Date.now(), alive: true, online: true});
+  onDisconnect(ref(db, `games/${CODE}/public/players/${uid}/online`)).set(false);
+  pendingName = '';
+  buzz();
+  render();
+}
+
+async function send(obj){
+  const seq = S().seq;
+  await set(ref(db, `games/${CODE}/public/inbox`), {...obj, from: uid, t: Date.now()});
+  pendingSend = seq;
+  clearTimeout(sendTimer);
+  sendTimer = setTimeout(() => {
+    if (pendingSend !== null){
+      pendingSend = null;
+      toast('That did not reach the board — try again.', 4000);
+      render(true);
+    }
+  }, 7000);
+  render(true);
+}
+const castVote = ja => set(ref(db, `games/${CODE}/public/votes/${uid}`), ja);
+
+async function playAgain(){
+  const keep = {};
+  P().forEach(p => keep[p.uid] = {name:p.name, seat:p.seat, alive:true, online:p.online !== false, ...(p.bot?{bot:true}:{})});
+  BOTMEM = {};
+  await hostWrite({
+    'public/players': keep, 'public/log': null, 'public/votes': null, 'public/inbox': null,
+    'hidden': null, 'secret': null,
+    'public/state': {phase:'lobby', seq:0, message:'Waiting for players to join.'}
+  });
+}
+
+/* ---------------- event delegation ---------------- */
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const act = b.dataset.act, arg = b.dataset.arg;
+  const v = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+
+  // one misplaced thumb should not decide the game
+  const NEEDS_OK = {discard:1, enact:1, nominate:1, power:1, vetoAsk:1, vetoYes:1};
+  if (NEEDS_OK[act] && !(pendingChoice && pendingChoice.act === act && pendingChoice.arg === arg)){
+    pendingChoice = {act, arg, text: b.dataset.confirm || 'Are you sure?'};
+    render(); return;
+  }
+  if (act === 'cancelChoice'){ pendingChoice = null; render(); return; }
+  pendingChoice = null;
+
+  try{
+    switch(act){
+      case 'create':      await createGame(); break;
+      case 'gotoJoin':    VIEW='join'; ERRMSG=''; render(); break;
+      case 'home':        detach(); CODE=null; G={meta:null,players:{},state:null,votes:{},log:[]};
+                          SECRET=null; HIDDEN=null; IS_BOARD=false; VIEW='home'; ERRMSG='';
+                          pendingSend=null; pendingChoice=null; lastHtml='';
+                          history.replaceState(null,'',location.pathname); render(); break;
+      case 'join':        await tryJoin(v('codeInput'), v('nameInput')); break;
+      case 'claim':       await claimSeat(v('nameInput')); break;
+      case 'resumeBoard': await resumeBoard(arg); break;
+      case 'start':       await hostStart(); break;
+      case 'begin':       await hostBeginFirstRound(); break;
+      case 'continue':    await afterVoteReveal(); break;
+      case 'again':       await playAgain(); break;
+      case 'nominate':    await send({type:'nominate', target:arg}); break;
+      case 'vote':        await castVote(arg === 'ja'); buzz(); if (seated() && canBoard()) boardTab='board'; render(); break;
+      case 'discard':     await send({type:'discard', index:+arg}); break;
+      case 'enact':       await send({type:'enact', index:+arg}); break;
+      case 'vetoAsk':     await send({type:'vetoAsk'}); break;
+      case 'vetoYes':     await send({type:'vetoAnswer', agree:true}); break;
+      case 'vetoNo':      await send({type:'vetoAnswer', agree:false}); break;
+      case 'power':       await send({type:'power', target:arg}); break;
+      case 'ack':         await send({type:'ack'}); break;
+      case 'rules':       showRules = !showRules; render(); break;
+      case 'tab':         boardTab = arg; render(); break;
+      case 'addBot':      await addBot(); break;
+      case 'removeBot':   await removeBot(arg); break;
+      case 'hostJoin':    await claimSeat(v('nameInput')); break;
+    }
+  }catch(err){ console.error(err); toast('That did not go through — check your connection.'); }
+});
+
+/* hold-to-reveal role card */
+document.addEventListener('pointerdown', e => {
+  if (e.target.closest('[data-hold]')){ showRole = true; render(true); }
+});
+['pointerup','pointercancel','pointerleave'].forEach(ev =>
+  document.addEventListener(ev, () => { if (showRole){ showRole = false; render(); } }));
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (VIEW === 'join' || VIEW === 'player')){
+    const btn = document.querySelector('[data-act="join"],[data-act="claim"]');
+    if (btn && document.activeElement && document.activeElement.tagName === 'INPUT') btn.click();
+  }
+});
+document.addEventListener('input', e => { if (e.target.id === 'nameInput') pendingName = e.target.value; });
+
+/* ---------------- render ---------------- */
+
+/* Every database change used to call render(), which replaced #app wholesale.
+   A tap is only delivered as a `click` if the element survives from pointerdown
+   to pointerup — so any update landing in that window (a vote, a log line, the
+   board's 5-second heartbeat) silently swallowed the tap. Two defences:
+   hold renders while a pointer is down, and never touch the DOM if the markup
+   has not actually changed. */
+function releasePointer(){
+  clearTimeout(holdTimer);
+  pointerHeld = false;
+  if (renderQueued){ renderQueued = false; render(); }
+}
+document.addEventListener('pointerdown', () => {
+  pointerHeld = true;
+  clearTimeout(holdTimer);
+  holdTimer = setTimeout(releasePointer, 1500);        // safety net if pointerup never arrives
+}, true);
+['pointerup','pointercancel'].forEach(ev =>
+  document.addEventListener(ev, () => setTimeout(releasePointer, 0), true));
+
+function render(force){
+  window.__booted = true;
+  if (pointerHeld && !force){ renderQueued = true; return; }
+  const a = document.activeElement;
+  const focusId = a && a.id ? a.id : null;
+  const caret = (a && a.selectionStart != null) ? a.selectionStart : null;
+
+  let html = '';
+  if (VIEW === 'setup')       html = viewSetup();
+  else if (!uid && CONFIGURED) html = viewLoading();
+  else if (VIEW === 'home')   html = viewHome();
+  else if (VIEW === 'join')   html = viewJoin();
+  else if (VIEW === 'board' || VIEW === 'player'){
+    if (IS_BOARD && !seated())                    html = viewBoard();   // dedicated table screen
+    else if (canBoard() && boardTab === 'board')  html = viewBoard();
+    else                                          html = tabBar() + viewPlayer();
+  }
+  if (showRules) html += viewRules();
+  if (html === lastHtml) return;               // nothing visibly changed — leave the DOM alone
+  lastHtml = html;
+  APP.innerHTML = html;
+
+  if (focusId){
+    const el = document.getElementById(focusId);
+    if (el){ el.focus(); if (caret != null && el.setSelectionRange) try{ el.setSelectionRange(caret,caret); }catch(e){} }
+  }
+  const qr = document.getElementById('qr');
+  if (qr && CODE && window.QRCode && lastQR !== CODE){
+    qr.innerHTML=''; lastQR = CODE;
+    try{ new QRCode(qr, {text: joinUrl(), width:148, height:148, correctLevel: QRCode.CorrectLevel.M}); }catch(e){}
+  }
+  if (!qr) lastQR = '';
+}
+
+function viewLoading(){
+  return `<div class="wrap center" style="padding-top:22vh">${LOGO}<div class="rule"></div>
+    <p class="muted">Connecting…</p>${ERRMSG?`<div class="err">${esc(ERRMSG)}</div>`:''}</div>`;
+}
+
+function viewSetup(){
+  return `<div class="wrap">${LOGO}<div class="rule"></div>
+  <div class="card"><h3 style="color:var(--gold)">One-time setup needed</h3>
+  <p class="tiny muted">This page needs a free Firebase Realtime Database to pass secret cards between phones.
+  Open <b>index.html</b>, find the <b>FIREBASE_CONFIG</b> block at the top, and paste your project's web config there.
+  Full step-by-step instructions are in <b>README.md</b> next to this file.</p></div>
+  <div class="card"><h3>The short version</h3>
+  <div class="kv"><b>1</b><span>Create a project at console.firebase.google.com (free Spark plan is plenty).</span></div>
+  <div class="kv"><b>2</b><span>Build → Realtime Database → Create Database.</span></div>
+  <div class="kv"><b>3</b><span>Paste <b>database.rules.json</b> into the database's Rules tab and publish.</span></div>
+  <div class="kv"><b>4</b><span>Authentication → Sign-in method → enable <b>Anonymous</b>.</span></div>
+  <div class="kv"><b>5</b><span>Project settings → Your apps → Web → copy the config object into index.html.</span></div>
+  </div></div>`;
+}
+
+function viewHome(){
+  const bc = LS.get('board_code');
+  return `<div class="wrap">
+    <div class="center" style="padding-top:8vh">${LOGO}<div class="rule"></div>
+    <p class="muted tiny" style="letter-spacing:.18em;text-transform:uppercase;font-family:Oswald,sans-serif">
+      5 – 10 players · no cards, no board</p></div>
+    ${ERRMSG?`<div class="err">${esc(ERRMSG)}</div>`:''}
+    <div class="card">
+      <h3>Run the table</h3>
+      <p class="tiny muted">This device becomes the shared gameboard and deals the cards. A laptop or tablet
+      everyone can see is ideal — but a phone works too, and you can deal yourself in from the same screen.
+      Short on people? Add computer players to make up the numbers.</p>
+      <button class="btn" data-act="create">Create a game</button>
+    </div>
+    <div class="card">
+      <h3>Join a game</h3>
+      <p class="tiny muted">Scan the QR code on the board, or type in the four-letter code.</p>
+      <button class="btn ghost" data-act="gotoJoin">Join with a code</button>
+    </div>
+    ${bc ? `<button class="btn ghost" data-act="resumeBoard" data-arg="${bc}">Resume board for game ${bc}</button>` : ''}
+    <button class="btn ghost" data-act="rules">How to play</button>
+    <p class="tiny muted center" style="margin-top:22px">Woodcrest Secrets is a re-theming of <b>Secret Hitler</b> by
+    Goat, Wolf &amp; Cabbage, released under Creative Commons BY‑NC‑SA 4.0 and shared here, non-commercially,
+    under that same licence. Unofficial, and not endorsed by them.</p>
+  </div>`;
+}
+
+function viewJoin(){
+  return `<div class="wrap">
+    <div class="center" style="padding-top:6vh">${LOGO}<div class="rule"></div></div>
+    ${ERRMSG?`<div class="err">${esc(ERRMSG)}</div>`:''}
+    <div class="card">
+      <label class="tiny muted">Game code</label>
+      <input class="field code" id="codeInput" maxlength="4" autocapitalize="characters"
+        autocomplete="off" style="text-align:center;font-size:30px" placeholder="ABCD">
+      <label class="tiny muted" style="display:block;margin-top:14px">Your name</label>
+      <input class="field" id="nameInput" maxlength="16" placeholder="e.g. Anders" value="${esc(pendingName)}">
+      <button class="btn" data-act="join">Join the table</button>
+      <button class="btn ghost" data-act="home">Back</button>
+    </div>
+  </div>`;
+}
+
+function viewRules(){
+  return `<div class="sheet"><div class="wrap">
+    <div style="display:flex;align-items:center"><h2 class="grow">How to play</h2>
+    <button class="btn sm ghost" data-act="rules">Close</button></div>
+    <div class="card"><h3>The idea</h3><p class="tiny muted">It is fall on Woodcrest Drive, and somebody keeps calling the cops on people
+    who have not cleaned up their leaves. The Neighbors outnumber the Narcs but have no idea who anyone is. The Narcs
+    know each other, and they are working to get the Caller confirmed as Block Captain — or simply to get six Police
+    Calls played. The Caller knows the other Narcs only in a five or six player game.</p></div>
+    <div class="card"><h3>Each round</h3>
+    <div class="kv"><b>Name</b><span>The HOA President names a Block Captain. The last confirmed HOA President and Block Captain are not eligible (only the Block Captain, once five or fewer players remain).</span></div>
+    <div class="kv"><b>Confirm</b><span>Everyone still on the street votes Yep or Nope. A strict majority confirms the pair; a tie fails.</span></div>
+    <div class="kv"><b>HOA meeting</b><span>The HOA President draws three cards and discards one, then the Block Captain plays one of the remaining two. No talking during this.</span></div>
+    <div class="kv"><b>HOA power</b><span>Certain Police Calls hand the HOA President a power — Peek Through the Blinds, Pass the Clipboard, Read the Mail, or an Eviction.</span></div>
+    </div>
+    <div class="card"><h3>Block Party</h3><p class="tiny muted">Every failed vote makes the Leaf Pile bigger. Three in a row and the whole
+    street throws a block party: the top card is played automatically, its HOA power ignored, and everyone becomes eligible again.</p></div>
+    <div class="card"><h3>Winning</h3>
+    <div class="kv"><b>Neighbors</b><span>Five Leaf Bags, or the Caller is evicted.</span></div>
+    <div class="kv"><b>Narcs</b><span>Six Police Calls, or the Caller is confirmed as Block Captain once three Police Calls are on the board.</span></div>
+    </div>
+    <div class="card"><h3>Veto</h3><p class="tiny muted">Once five Police Calls are played, the Block Captain may
+    propose a veto. If the HOA President agrees, both cards are discarded and the Leaf Pile grows.</p></div>
+    <button class="btn" data-act="rules">Close</button>
+  </div></div>`;
+}
+/* ===================================================================
+   BOARD VIEW  — the shared screen everyone looks at
+   =================================================================== */
+
+function trackLiberal(){
+  const n = S().liberal || 0;
+  let slots = '';
+  for (let i=0;i<5;i++){
+    const f = i < n;
+    slots += `<div class="slot ${f?'fill l':''} ${(!f && i===n)?'next':''}">
+      ${f ? '<div class="ico">🍂</div>Leaf<br>Bag' : (i===4 ? 'Neighbors<br>win' : i+1)}</div>`;
+  }
+  return `<div class="track"><div class="lab"><span>Leaf Bags</span><span>${n} / 5</span></div>
+    <div class="slots l">${slots}</div></div>`;
+}
+
+function trackFascist(){
+  const s = S(), n = s.fascist || 0, pw = powerTrack(s.playerCount || 10);
+  let slots = '';
+  for (let i=0;i<6;i++){
+    const f = i < n, p = pw[i];
+    const label = p === 'win' ? 'Narcs<br>win'
+      : p ? POWER_NAME[p].replace(' ','<br>') : 'No<br>power';
+    const icon = p && p !== 'win' ? POWER_ICON[p] : (p === 'win' ? '🚓' : '');
+    slots += `<div class="slot ${f?'fill f':''} ${(!f&&i===n)?'next':''} ${(!f&&p==='win')?'win':''}">
+      ${f ? '<div class="ico">🚨</div>Police<br>Call' : `${icon?`<div class="ico">${icon}</div>`:''}${label}`}
+      ${(f && i===4) ? '<div style="font-size:9px;opacity:.9">veto on</div>' : ''}</div>`;
+  }
+  return `<div class="track"><div class="lab"><span>Police Calls</span><span>${n} / 6</span></div>
+    <div class="slots f">${slots}</div></div>`;
+}
+
+function tabBar(){
+  if (!seated() || !canBoard()) return '';
+  return `<div class="tabs">
+    <button class="tab ${boardTab==='board'?'on':''}" data-act="tab" data-arg="board">Gameboard</button>
+    <button class="tab ${boardTab==='me'?'on':''}" data-act="tab" data-arg="me">My cards${myTurn()?'<i class="ping"></i>':''}</button>
+  </div>`;
+}
+
+function boardPlayers(lobby){
+  const s = S();
+  return `<div class="plist">${P().map((p,i) => {
+    const dead = p.alive === false;
+    const cls = [ dead ? 'dead' : '',
+      p.uid === s.presidentUid ? 'pres' : '',
+      p.uid === s.chancellorUid ? 'chan' : '',
+      (p.uid === s.nomineeUid && s.phase !== 'gameover') ? 'nom' : ''].join(' ');
+    let badges = '';
+    if (p.uid === s.presidentUid)  badges += '<span class="badge p">President</span>';
+    if (p.uid === s.chancellorUid) badges += '<span class="badge c">Captain</span>';
+    else if (p.uid === s.nomineeUid && s.phase === 'vote') badges += '<span class="badge">Named</span>';
+    if (dead) badges += '<span class="badge dead">Evicted</span>';
+    if (s.phase === 'vote' && !dead)
+      badges += (p.uid in (G.votes||{})) ? '<span class="badge">✓ voted</span>' : '<span class="badge" style="opacity:.4">…</span>';
+    if (s.phase === 'voteReveal' && s.voteResults && p.uid in s.voteResults)
+      badges += s.voteResults[p.uid] ? '<span class="badge ja">YEP</span>' : '<span class="badge nein">NOPE</span>';
+    if (p.bot) badges += '<span class="badge bot">CPU</span>';
+    else if (p.uid === uid) badges += '<span class="badge">this device</span>';
+    else if (p.online === false) badges += '<span class="badge" style="opacity:.5">offline</span>';
+    if (lobby && p.bot && IS_BOARD) badges += `<button class="xbtn" data-act="removeBot" data-arg="${p.uid}">remove</button>`;
+    return `<div class="pb ${cls}"><span class="seat">${i+1}</span>
+      <span class="nm">${esc(p.name)}</span>${badges}</div>`;
+  }).join('')}</div>`;
+}
+
+/* Shown to everyone whenever three Police Calls are on the board. It is a
+   statement about the board, not about the nominee — it must never depend on
+   who the nominee actually is. */
+function warnBlock(){
+  if (!dangerZone()) return '';
+  return `<div class="warn">⚠ Warning: confirming the Caller now wins the game for the Narcs.
+    <small>Three Police Calls are on the board. Anyone you confirm as Block Captain could be the Caller.</small></div>`;
+}
+
+function voteTally(v, small){
+  if (!v || !v.results) return '';
+  const rows = P().filter(p => p.uid in v.results);
+  const yes = rows.filter(p => v.results[p.uid] === true);
+  const no  = rows.filter(p => v.results[p.uid] !== true);
+  const col = (cls, label, list) => `<div class="${cls}">
+    <div class="h">${label} · ${list.length}</div>
+    ${list.length ? list.map(p => `<div class="who">${esc(p.name)}</div>`).join('')
+                  : '<div class="none">nobody</div>'}</div>`;
+  return `<div class="tally ${small?'sm':''}">
+    ${col('ty','Yep', yes)}${col('tn','Nope', no)}</div>`;
+}
+
+function lastVotePanel(){
+  const v = S().lastVote;
+  if (!v) return '';
+  return `<div class="lastvote">
+    <div class="lab">Last vote — ${esc(nameOf(v.pres))} / ${esc(nameOf(v.chan))} ·
+      ${v.passed ? 'confirmed' : 'rejected'} ${v.ja}–${v.total - v.ja}</div>
+    ${voteTally(v, true)}</div>`;
+}
+
+function boardLog(){
+  const items = G.log.slice(-40).reverse();
+  if (!items.length) return '';
+  return `<div class="log">${items.map(l => `<div>${md(l.text)}</div>`).join('')}</div>`;
+}
+
+function viewBoard(){
+  const s = S(), ph = s.phase || 'lobby';
+  const host = IS_BOARD;
+  const head = `${tabBar()}<div class="bhead">${LOGO}
+    ${host ? `<div class="joinbox">
+      <div style="text-align:right">
+        <div class="tiny muted" style="letter-spacing:.2em;text-transform:uppercase">Join at ${esc(location.host)}</div>
+        <div class="code">${esc(CODE||'')}</div>
+      </div>
+      <div id="qr"></div>
+    </div>` : ''}</div>`;
+
+  if (ph === 'lobby'){
+    const n = P().length;
+    const cfg = SETUP[n];
+    return `<div class="board">${head}
+      <div class="banner"><div class="t">Waiting for players</div>
+        <div class="s">Everyone: scan the code or open <b>${esc(location.host + location.pathname)}</b> and enter
+        <b>${esc(CODE||'')}</b>.</div></div>
+      <div class="bgrid">
+        <div>${boardPlayers(true)}
+          ${n===0?'<p class="muted">Nobody has joined yet.</p>':''}
+        </div>
+        <div>
+          <div class="card center">
+            <div class="logo" style="font-size:44px">${n}</div>
+            <div class="tiny muted" style="letter-spacing:.2em;text-transform:uppercase">players seated</div>
+            <p class="tiny muted" style="margin-top:12px">${cfg
+              ? `${cfg.lib} Neighbors · ${cfg.fas} Narc${cfg.fas>1?'s':''} · the Caller${cfg.hitlerKnows?'<br>The Caller will know the Narcs':'<br>The Caller will be in the dark'}`
+              : (n < 5 ? `${5-n} more needed — add people or computer players.` : 'Ten players is the maximum.')}</p>
+            <button class="btn" data-act="start" ${cfg?'':'disabled'}>Deal roles &amp; start</button>
+            <button class="btn ghost" data-act="addBot" ${n>=10?'disabled':''}>Add a computer player</button>
+          </div>
+          ${seatedBoard() ? '' : `<div class="card">
+            <h3 style="font-size:14px">Play on this device too</h3>
+            <p class="tiny muted">Fine when there is no spare laptop. You get dealt in like everyone else and
+            switch between the board and your own cards with the tabs at the top. Note that this device also
+            holds the draw pile, so it is on your honour not to go rummaging in the browser.</p>
+            <input class="field" id="nameInput" maxlength="16" placeholder="Your name" value="${esc(pendingName)}">
+            <button class="btn ghost" data-act="hostJoin">Deal me in</button>
+          </div>`}
+          <button class="btn ghost" data-act="rules">How to play</button>
+        </div>
+      </div></div>`;
+  }
+
+  if (ph === 'roles'){
+    return `<div class="board">${head}
+      <div class="banner"><div class="t">Check your loyalty card — on your own phone</div>
+        <div class="s">Hold the card on your own screen to reveal it. Narcs, note your team quietly.
+        Nobody should be looking at anyone else's phone right now.</div></div>
+      <div class="bgrid"><div>${boardPlayers()}</div>
+      <div><div class="card center">
+        <p class="tiny muted">${esc(nameOf(s.presidentUid))} is the first HOA President.</p>
+        ${host ? `<button class="btn" data-act="begin">Everyone's ready — begin</button>`
+               : `<p class="tiny muted">Waiting for the table to begin.</p>`}
+      </div></div></div></div>`;
+  }
+
+  if (ph === 'gameover'){
+    const win = s.winner === 'liberal';
+    const rev = Object.values(s.reveal || {});
+    return `<div class="board">${head}
+      <div class="banner ${win?'lib':'fas'}">
+        <div class="t" style="color:${win?'var(--lib-lt)':'var(--fas-lt)'}">${win?'The Neighbors win':'The Narcs win'}</div>
+        <div class="s">${esc(s.winReason||'')}</div></div>
+      <div class="reveal">${rev.map(r => `<div class="rv ${r.role}">
+        <small>${r.role==='hitler'?'was':'was a'}</small>${r.role==='hitler'?'the Caller':(r.role==='liberal'?'Neighbor':'Narc')}
+        <div style="font-family:'Zilla Slab',serif;text-transform:none;font-size:17px;margin-top:6px;letter-spacing:0">${esc(r.name)}</div>
+      </div>`).join('')}</div>
+      <div class="bgrid" style="margin-top:18px"><div>${boardLog()}</div>
+      <div><div class="card">
+        ${host ? `<button class="btn" data-act="again">Play again with the same players</button>
+        <button class="btn ghost" data-act="home">Finish up</button>`
+               : `<p class="tiny muted">The table can deal another game from the board.</p>`}
+      </div></div></div></div>`;
+  }
+
+  /* --- in play --- */
+  const bannerClass = ph === 'voteReveal' ? (s.votePassed ? 'lib' : 'fas') : '';
+  const sub = {
+    nominate: `Everyone else: talk it over. ${esc(nameOf(s.presidentUid))} chooses on their phone.`,
+    vote: `${alive().filter(p=>p.uid in (G.votes||{})).length} of ${alive().length} votes are in.`,
+    presidentDiscard: 'No talking during the HOA meeting.',
+    chancellorEnact: 'No talking during the HOA meeting.',
+    vetoRequest: 'The HOA President must accept or refuse the veto.',
+    power: s.power ? POWER_HINT[s.power] : '',
+    voteReveal: s.votePassed ? 'They are in charge. Time for the HOA meeting.' : 'The clipboard passes to the next player.'
+  }[ph] || '';
+
+  const tracker = `<div class="tracker">
+    <span class="tiny muted" style="letter-spacing:.16em;text-transform:uppercase;font-family:Oswald,sans-serif">Leaf Pile</span>
+    <div class="dots">${[0,1,2].map(i=>`<div class="dot ${i < (s.electionTracker||0)?'on':''}"></div>`).join('')}</div>
+    <span class="tiny muted">${(s.electionTracker||0)===2?'One more failed vote and it is a Block Party.':''}</span>
+  </div>`;
+
+  const lastCard = s.lastEnacted && (ph==='nominate'||ph==='power')
+    ? `<div class="pcard ${s.lastEnacted}" style="max-width:120px;margin-top:10px">${s.lastEnacted==='L'?'Leaf Bag':'Police Call'}<span class="sub">just played</span></div>` : '';
+
+  return `<div class="board">${head}
+    ${(ph==='nominate'||ph==='vote') ? warnBlock() : ''}
+    <div class="banner ${bannerClass}">
+      <div class="t">${esc(s.message||'')}</div>
+      ${sub?`<div class="s">${sub}</div>`:''}
+      ${(ph==='voteReveal' && host)?`<button class="btn sm" data-act="continue">Continue</button>`:''}
+    </div>
+    ${ph==='voteReveal' ? voteTally(s.lastVote) : ''}
+    <div class="bgrid">
+      <div>
+        ${trackLiberal()}
+        ${trackFascist()}
+        ${tracker}
+        <div class="stats">
+          <span>Draw pile ${s.deckCount ?? 0}</span>
+          <span>Discards ${s.discardCount ?? 0}</span>
+          <span>${s.vetoUnlocked ? 'Veto power ACTIVE' : 'Veto locked'}</span>
+          <span>${alive().length} still here</span>
+        </div>
+        ${lastCard}
+        ${ph!=='voteReveal' ? lastVotePanel() : ''}
+        ${boardLog()}
+        <button class="btn ghost" data-act="rules" style="margin-top:14px">How to play</button>
+      </div>
+      <div>${boardPlayers()}</div>
+    </div></div>`;
+}
+
+/* ===================================================================
+   PLAYER VIEW — each phone
+   =================================================================== */
+
+function roleCard(){
+  if (!SECRET) return '';
+  const r = SECRET.role;
+  if (!showRole)
+    return `<div class="hider" data-hold="1">Press and hold<br>to reveal your card</div>`;
+  return `<div class="role ${r}" data-hold="1">
+    <div class="party">${r==='liberal'?'Neighbor':'Narc'} loyalty</div>
+    <div class="big">${r==='hitler'?'The Caller':(r==='liberal'?'Neighbor':'Narc')}</div>
+    ${SECRET.allies && SECRET.allies.length
+      ? `<div style="margin-top:14px;color:rgba(255,255,255,.95);font-size:15px">
+          <div style="font-family:Oswald,sans-serif;font-size:11px;letter-spacing:.2em;opacity:.8">Your side</div>
+          ${SECRET.allies.map(a=>`<div>${esc(a)}</div>`).join('')}</div>`
+      : ''}
+    <div style="margin-top:12px;font-size:13px;color:rgba(255,255,255,.8)">${esc(SECRET.note||'')}</div>
+  </div>`;
+}
+
+function prow(p, act, arg, confirm, extra){
+  return `<button class="prow pick ${p.alive===false?'dead':''} ${p.uid===uid?'me':''}"
+    data-act="${act}" data-arg="${arg}" data-confirm="${esc(confirm||'')}"
+    ><span class="nm">${esc(p.name)}</span>${extra||''}</button>`;
+}
+
+function policyBtn(c, i, verb, act, confirm){
+  return `<button class="pcard ${c}" data-act="${act}" data-arg="${i}" data-confirm="${esc(confirm)}">
+    ${c==='L'?'Leaf Bag':'Police Call'}<span class="sub">${verb}</span></button>`;
+}
+
+function confirmCard(){
+  const c = pendingChoice;
+  return `<div class="card center"><h3>${esc(c.text)}</h3>
+    <button class="btn" data-act="${c.act}" ${c.arg!=null?`data-arg="${esc(c.arg)}"`:''}>Yes — do it</button>
+    <button class="btn ghost" data-act="cancelChoice">Go back</button></div>`;
+}
+
+function viewPlayer(){
+  if (!CODE || !G.meta) return viewLoading();
+  const me = byUid(uid);
+  const s = S();
+
+  /* not seated yet */
+  if (!me){
+    if ((s.phase||'lobby') !== 'lobby')
+      return `<div class="wrap"><div class="center">${LOGO}<div class="rule"></div></div>
+        <div class="card center"><h3>That game is already under way</h3>
+        <p class="tiny muted">Ask the table to finish this round, then join the next one.</p>
+        <button class="btn ghost" data-act="home">Back</button></div></div>`;
+    return `<div class="wrap"><div class="center">${LOGO}<div class="rule"></div>
+      <p class="muted tiny">Joining game <b class="code">${esc(CODE)}</b></p></div>
+      ${ERRMSG?`<div class="err">${esc(ERRMSG)}</div>`:''}
+      <div class="card">
+        <label class="tiny muted">What should the table call you?</label>
+        <input class="field" id="nameInput" maxlength="16" placeholder="Your name" value="${esc(pendingName)}">
+        <button class="btn" data-act="claim">Take a seat</button>
+      </div>
+      <div class="card"><h3>Already at the table</h3>${
+        P().length ? P().map(p=>`<div class="prow"><span class="nm">${esc(p.name)}</span></div>`).join('')
+                   : '<p class="tiny muted">Nobody yet — you are first.</p>'}</div>
+    </div>`;
+  }
+
+  const head = `<div class="sticky"><span class="nm">${esc(me.name)}</span>
+    ${me.alive===false?'<span class="badge dead">Evicted</span>':''}
+    ${s.presidentUid===uid?'<span class="badge p">President</span>':''}
+    ${s.chancellorUid===uid?'<span class="badge c">Block Captain</span>':''}
+    <button class="btn sm ghost" data-act="rules">Rules</button></div>`;
+
+  const wrap = inner => `<div class="wrap">${head}${inner}</div>`;
+
+  /* lobby */
+  if ((s.phase||'lobby') === 'lobby'){
+    return wrap(`<div class="card center"><h3>You're in</h3>
+      <p class="tiny muted">Waiting for the board to deal the cards. Keep this page open —
+      your phone will buzz when it is your turn.</p>
+      <div style="margin-top:10px">${P().map(p=>`<span class="pill ${p.uid===uid?'on':''}">${esc(p.name)}</span> `).join('')}</div>
+    </div>`);
+  }
+
+  const dead = me.alive === false;
+  let body = '';
+
+  /* everyone always keeps their role card handy */
+  const roleBlock = `<div class="card"><h3 class="muted" style="font-size:13px">Your loyalty card</h3>${roleCard()}</div>`;
+
+  const waiting = (title, note) => `<div class="card center"><h3>${title}</h3>
+    ${note?`<p class="tiny muted">${note}</p>`:''}</div>`;
+
+  switch (s.phase){
+    case 'roles':
+      body = `<div class="card center"><h3>Read your card</h3>
+        <p class="tiny muted">Press and hold it. Shield your screen.</p>${roleCard()}</div>`;
+      return wrap(body);
+
+    case 'nominate':
+      body = isPresident() && !dead
+        ? `${warnBlock()}<div class="card"><h3>Name a Block Captain</h3>
+            <p class="tiny muted">Term-limited players are not listed.</p>
+            ${eligibleChancellors().map(p => prow(p,'nominate',p.uid,`Name ${p.name} as Block Captain?`)).join('')}</div>`
+        : waiting(`${esc(nameOf(s.presidentUid))} is choosing a Block Captain`, 'Lobby them. Loudly.');
+      break;
+
+    case 'vote': {
+      if (dead){ body = waiting('Evicted players do not vote', 'Sit back and enjoy the chaos.'); break; }
+      const voted = uid in (G.votes||{});
+      body = voted
+        ? warnBlock() + waiting('Vote cast', `Waiting for ${alive().length - Object.keys(G.votes||{}).length} more.`)
+        : `${warnBlock()}<div class="card center">
+            <h3>${esc(nameOf(s.presidentUid))} &nbsp;/&nbsp; ${esc(nameOf(s.nomineeUid))}</h3>
+            <p class="tiny muted">HOA President and Block Captain. Confirm this pair?</p>
+            <div class="votes"><button class="vja" data-act="vote" data-arg="ja">Yep!</button>
+            <button class="vnein" data-act="vote" data-arg="nein">Nope!</button></div></div>`;
+      break;
+    }
+
+    case 'voteReveal': {
+      const ok = s.votePassed;
+      body = `<div class="card">
+        <h3 class="center" style="color:${ok?'var(--lib-lt)':'var(--fas-lt)'}">${ok?'Confirmed':'Rejected'}</h3>
+        <p class="tiny muted center">${esc(nameOf(s.presidentUid))} / ${esc(nameOf(s.nomineeUid))}
+          · ${s.jaCount} Yep to ${s.totalVoters - s.jaCount} Nope</p>
+        ${voteTally(s.lastVote)}
+      </div>`;
+      break;
+    }
+
+    case 'presidentDiscard':
+      if (isPresident() && SECRET && SECRET.hand){
+        body = `<div class="card"><h3>Discard one card</h3>
+          <p class="tiny muted">The other two go to Block Captain ${esc(nameOf(s.chancellorUid))}. No talking.</p>
+          <div class="hand n3">${SECRET.hand.map((c,i)=>
+            policyBtn(c,i,'discard','discard',`Discard the ${c==='L'?'Leaf Bag':'Police Call'}?`)).join('')}</div></div>`;
+      } else {
+        body = waiting(`The HOA President, ${esc(nameOf(s.presidentUid))}, is discarding`, 'Silence, please.');
+      }
+      break;
+
+    case 'chancellorEnact':
+      if (isChancellor() && SECRET && SECRET.hand){
+        body = `<div class="card"><h3>Play one card</h3>
+          <p class="tiny muted">The other is discarded. No talking.</p>
+          <div class="hand n2">${SECRET.hand.map((c,i)=>
+            policyBtn(c,i,'enact','enact',`Play the ${c==='L'?'Leaf Bag':'Police Call'}?`)).join('')}</div>
+          ${s.vetoUnlocked && s.veto !== 'refused'
+            ? `<button class="btn ghost" data-act="vetoAsk" data-confirm="Propose a veto on both cards?">Propose a veto instead</button>` : ''}
+          ${s.veto === 'refused' ? `<p class="tiny" style="color:var(--fas-lt);margin-top:10px">Your veto was refused — you must play one.</p>` : ''}
+        </div>`;
+      } else {
+        body = waiting(`Block Captain ${esc(nameOf(s.chancellorUid))} is deliberating`, 'Silence, please.');
+      }
+      break;
+
+    case 'vetoRequest':
+      body = isPresident()
+        ? `<div class="card center"><h3>Block Captain ${esc(nameOf(s.chancellorUid))} proposes a veto</h3>
+            <p class="tiny muted">Agree and both cards are discarded, but the Leaf Pile grows.</p>
+            <button class="btn fas" data-act="vetoYes" data-confirm="Agree to the veto? The Leaf Pile will grow.">Agree to the veto</button>
+            <button class="btn ghost" data-act="vetoNo">Refuse — play a card</button></div>`
+        : waiting('A veto has been proposed', `The HOA President, ${esc(nameOf(s.presidentUid))}, must respond.`);
+      break;
+
+    case 'power': {
+      if (!isPresident()){ body = waiting(POWER_NAME[s.power] || 'HOA power',
+        `${esc(nameOf(s.presidentUid))} is using it.`); break; }
+      if (s.power === 'peek'){
+        body = `<div class="card"><h3>Read the Mail</h3>
+          <p class="tiny muted">The top three cards in the draw pile, in order. Nobody else can see this.</p>
+          <div class="hand n3">${(SECRET && SECRET.peek ? SECRET.peek : []).map(c =>
+            `<div class="pcard ${c}">${c==='L'?'Leaf Bag':'Police Call'}</div>`).join('')}</div>
+          <button class="btn" data-act="ack">Done</button></div>`;
+      } else if (s.power === 'investigate'){
+        if (SECRET && SECRET.investigation){
+          const inv = SECRET.investigation;
+          body = `<div class="card center"><h3>${esc(inv.name)} is…</h3>
+            <div class="role ${inv.party==='Neighbor'?'liberal':'fascist'}">
+              <div class="big">${inv.party}</div>
+              <div class="party">loyalty card</div></div>
+            <p class="tiny muted" style="margin-top:12px">Remember: the Caller's card also reads Narc.
+            You may tell the table the truth, or not.</p>
+            <button class="btn" data-act="ack">Done</button></div>`;
+        } else {
+          body = `<div class="card"><h3>Peek Through the Blinds</h3>
+            <p class="tiny muted">${POWER_HINT.investigate}</p>
+            ${alive().filter(p => p.uid !== uid && !(s.investigated||{})[p.uid])
+              .map(p => prow(p,'power',p.uid,`Peek through ${p.name}'s blinds?`)).join('')}</div>`;
+        }
+      } else if (s.power === 'special'){
+        body = `<div class="card"><h3>Pass the Clipboard</h3>
+          <p class="tiny muted">${POWER_HINT.special}</p>
+          ${alive().filter(p => p.uid !== uid).map(p => prow(p,'power',p.uid,`Pass the clipboard to ${p.name}?`)).join('')}</div>`;
+      } else if (s.power === 'execute'){
+        body = `<div class="card"><h3>Eviction</h3>
+          <p class="tiny muted">${POWER_HINT.execute}</p>
+          ${alive().filter(p => p.uid !== uid).map(p => prow(p,'power',p.uid,`Evict ${p.name}? This cannot be undone.`)).join('')}</div>`;
+      }
+      break;
+    }
+
+    case 'gameover': {
+      const win = s.winner === 'liberal';
+      const iWon = SECRET && (win ? SECRET.role === 'liberal' : SECRET.role !== 'liberal');
+      body = `<div class="card center">
+        <h3 style="color:${win?'var(--lib-lt)':'var(--fas-lt)'};font-size:26px">${win?'Neighbors win':'Narcs win'}</h3>
+        <p class="tiny muted">${esc(s.winReason||'')}</p>
+        <p style="margin-top:8px;font-family:Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:${iWon?'var(--gold)':'var(--cream-dim)'}">
+          ${iWon?'You won':'You lost'}</p>
+        <div class="reveal">${Object.values(s.reveal||{}).map(r=>`<div class="rv ${r.role}">
+          <small>${r.role==='hitler'?'was':'was a'}</small>${r.role==='hitler'?'the Caller':(r.role==='liberal'?'Neighbor':'Narc')}
+          <div style="font-family:'Zilla Slab',serif;text-transform:none;font-size:16px;margin-top:5px;letter-spacing:0">${esc(r.name)}</div>
+        </div>`).join('')}</div>
+      </div>`;
+      return wrap(body);
+    }
+
+    default:
+      body = waiting('Waiting for the board…');
+  }
+
+  const status = `<div class="card">
+    <div class="kv"><b>Cards played</b><span>${s.liberal||0} Leaf Bags · ${s.fascist||0} Police Calls</span></div>
+    <div class="kv"><b>Leaf Pile</b><span>${s.electionTracker||0} of 3 failed votes</span></div>
+    <div class="kv"><b>HOA President</b><span>${esc(nameOf(s.presidentUid))}</span></div>
+    ${s.chancellorUid?`<div class="kv"><b>Block Captain</b><span>${esc(nameOf(s.chancellorUid))}</span></div>`:''}
+  </div>`;
+
+  if (pendingChoice) body = confirmCard();
+  else if (pendingSend !== null) body = `<div class="card center"><h3>Sent</h3>
+    <p class="tiny muted">Waiting for the board to catch up…</p></div>`;
+  return wrap(body + roleBlock + status);
+}
+
+</script>
+</body>
+</html>
