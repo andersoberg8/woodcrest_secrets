@@ -250,7 +250,7 @@ a{color:var(--gold)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--panel2);
   border:1px solid var(--line);padding:11px 18px;border-radius:99px;font-size:14px;z-index:99;
   box-shadow:0 8px 24px rgba(0,0,0,.5)}
-/* pops up on every screen for five seconds when a card is played */
+/* announcements that pop up on every screen for five seconds */
 .played{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:95;cursor:pointer;
   width:min(92vw,760px);padding:26px 20px;border-radius:16px;text-align:center;color:#fff;
   border:3px solid var(--cream);box-shadow:0 14px 50px rgba(0,0,0,.75);
@@ -258,8 +258,13 @@ a{color:var(--gold)}
   font-size:clamp(25px,5vw,48px);overflow-wrap:anywhere;animation:pop .22s ease-out}
 .played.L{background:linear-gradient(160deg,var(--lib-lt),var(--lib))}
 .played.F{background:linear-gradient(160deg,var(--fas-lt),var(--fas))}
+.played.P{background:linear-gradient(160deg,#ecc06a,var(--gold));color:#241c0c}
+.played.N{background:linear-gradient(160deg,#fbf5e8,#dccfb4);color:#241c0c;border-color:var(--gold)}
 .played .ico{display:block;font-size:1.5em;line-height:1.1;margin-bottom:6px}
-@keyframes pop{from{opacity:0;transform:translate(-50%,-50%) scale(.8)}}
+@keyframes pop{from{opacity:0;scale:.8}}
+@media(max-width:600px){   /* on a phone, sit above the buttons so nobody taps a vote by accident */
+  .played{top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);padding:16px 16px 18px;font-size:24px}
+}
 .sticky{position:sticky;top:0;background:var(--ink);padding:12px 0 10px;z-index:5;
   border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
 .sticky .nm{flex:1;font-family:'Oswald',sans-serif;letter-spacing:.08em;text-transform:uppercase;font-size:15px}
@@ -345,23 +350,51 @@ function toast(msg, ms=3000){
   setTimeout(()=>d.remove(), ms);
 }
 
-/* "Anders Called the Police" — shown on every device when a card is played.
-   Lives outside #app so a re-render cannot cut it short. */
-let playsSeen = null;
-function announcePlay(s){
-  const plays = (s && s.govHistory) || [];
-  const fresh = playsSeen !== null && plays.length > playsSeen;
-  playsSeen = plays.length;
-  if (!fresh) return;                          // first load, or a new game
-  const g = plays[plays.length - 1];
-  document.querySelectorAll('.played').forEach(x => x.remove());
-  const d = document.createElement('div');
-  d.className = 'played ' + g.e;
-  d.innerHTML = `<span class="ico">${g.e === 'L' ? '🍂' : '🚨'}</span>`
-    + `${esc(g.c ? nameOf(g.c) : 'The Block Party')} ${g.e === 'L' ? 'Filled a Bag of Leaves' : 'Called the Police'}`;
-  document.body.appendChild(d);
-  d.addEventListener('click', () => d.remove());   // tap to get it out of the way
-  setTimeout(() => d.remove(), 5000);
+/* Five-second banners on every device: who played a card, who is HOA President,
+   who has been nominated. They show one at a time. A card banner always gets its
+   turn; the other two are dropped as soon as something newer happens, so nobody
+   is ever reading old news. Banners live outside #app so a re-render cannot cut
+   them short, and a tap closes one early. */
+let playsSeen = null, turnSeen = null, bannerQueue = [], bannerUp = null;
+
+function closeBanner(){
+  if (!bannerUp) return;
+  clearTimeout(bannerUp.timer); bannerUp.el.remove(); bannerUp = null;
+}
+function nextBanner(){
+  if (bannerUp || !bannerQueue.length) return;
+  const b = bannerQueue.shift();
+  const el = document.createElement('div');
+  el.className = 'played ' + b.cls;
+  el.innerHTML = `<span class="ico">${b.icon}</span>${esc(b.text)}`;
+  const done = () => { closeBanner(); nextBanner(); };
+  el.addEventListener('click', done);
+  document.body.appendChild(el);
+  bannerUp = {el, card: b.card, timer: setTimeout(done, 5000)};
+}
+function banner(b){
+  bannerQueue = b.card ? [] : bannerQueue.filter(x => x.card);
+  if (bannerUp && (b.card || !bannerUp.card)) closeBanner();
+  bannerQueue.push(b);
+  nextBanner();
+}
+function resetBanners(){ playsSeen = turnSeen = null; bannerQueue = []; closeBanner(); }
+
+function announce(s){
+  const plays = (s && s.govHistory) || [], turn = s ? s.phase + '|' + s.seq : '';
+  const first = playsSeen === null;            // just opened the page: nothing is news yet
+  const newCard = plays.length > playsSeen, newTurn = turn !== turnSeen;
+  playsSeen = plays.length; turnSeen = turn;
+  if (first || !s) return;
+  if (newCard){
+    const g = plays[plays.length - 1], leaf = g.e === 'L';
+    banner({card:true, cls:g.e, icon: leaf ? '🍂' : '🚨',
+      text:`${g.c ? nameOf(g.c) : 'The Block Party'} ${leaf ? 'Filled a Bag of Leaves' : 'Called the Police'}`});
+  }
+  if (newTurn && s.phase === 'nominate')
+    banner({cls:'P', icon:'📋', text:`${nameOf(s.presidentUid)} is HOA President`});
+  if (newTurn && s.phase === 'vote')
+    banner({cls:'N', icon:'👀', text:`${nameOf(s.presidentUid)} has nominated ${nameOf(s.nomineeUid)} as Neighborhood Watch`});
 }
 
 /* buzz + chime when it becomes your turn — this replaces the text message */
@@ -451,7 +484,7 @@ function detach(){ subs.forEach(f=>{try{f();}catch(e){}}); subs=[]; }
 
 function attach(code){
   detach();
-  playsSeen = null;
+  resetBanners();
   CODE = code;
   const base = `games/${code}/public`;
   const bind = (path, fn) => subs.push(onValue(ref(db, path),
@@ -460,7 +493,7 @@ function attach(code){
 
   bind(`${base}/meta`,    v => { G.meta = v; });
   bind(`${base}/players`, v => { G.players = v || {}; });
-  bind(`${base}/state`,   v => { G.state = v; announcePlay(v); onStateChanged(); });
+  bind(`${base}/state`,   v => { G.state = v; announce(v); onStateChanged(); });
   bind(`${base}/votes`,   v => { G.votes = v || {}; if (IS_BOARD) hostCheckVotes(); });
   bind(`${base}/log`,     v => { G.log = v ? Object.values(v) : []; });
   subs.push(onValue(ref(db, `games/${code}/secret/${uid}`), s => { SECRET = s.val(); render(); }, ()=>{}));
@@ -1341,7 +1374,7 @@ document.addEventListener('click', async e => {
     switch(act){
       case 'create':      await createGame(); break;
       case 'gotoJoin':    VIEW='join'; ERRMSG=''; render(); break;
-      case 'home':        detach(); CODE=null; G={meta:null,players:{},state:null,votes:{},log:[]};
+      case 'home':        detach(); resetBanners(); CODE=null; G={meta:null,players:{},state:null,votes:{},log:[]};
                           SECRET=null; HIDDEN=null; IS_BOARD=false; VIEW='home'; ERRMSG='';
                           pendingSend=null; pendingChoice=null; lastHtml='';
                           history.replaceState(null,'',location.pathname); render(); break;
