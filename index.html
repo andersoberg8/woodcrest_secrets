@@ -687,13 +687,24 @@ function myTurn(){
   }
 }
 
+/* No Nepotism: nobody may ever nominate their own spouse. Matched by name, so it
+   only matters when both halves of a couple are in the game. */
+const COUPLES = [['anders','laura'], ['emma','ryan'], ['katie','lee'], ['danielle','jeanne']];
+function spouseOf(u){
+  const key = x => nameOf(x).trim().toLowerCase(), me = key(u);
+  const pair = COUPLES.find(c => c.includes(me));
+  const other = pair && pair.find(n => n !== me);
+  return (other && P().find(p => key(p.uid) === other)) || null;
+}
+
 function eligibleChancellors(){
-  const s = S(), n = alive().length;
-  return alive().filter(p =>
-    p.uid !== s.presidentUid &&
+  const s = S(), n = alive().length, sp = spouseOf(s.presidentUid);
+  const open = alive().filter(p => p.uid !== s.presidentUid && !(sp && p.uid === sp.uid));
+  const el = open.filter(p =>
     p.uid !== s.lastChancellorUid &&
     (n <= 5 ? true : p.uid !== s.lastPresidentUid)
   );
+  return el.length ? el : open;      // three people left can run out of names: term limits give way, marriage does not
 }
 
 /* ===================================================================
@@ -1714,6 +1725,7 @@ function viewRules(){
     the Police cards played. Mike knows the other Snitches only in a five or six player game.</p></div>
     <div class="card"><h3>Each round</h3>
     <div class="kv"><b>Name</b><span>The HOA President names the Neighborhood Watch. The last confirmed HOA President and Neighborhood Watch are not eligible (only the Neighborhood Watch, once five or fewer players remain).</span></div>
+    <div class="kv"><b>No Nepotism</b><span>You can never nominate your own spouse. This only applies when you are both playing.</span></div>
     <div class="kv"><b>Confirm</b><span>Everyone still on the street votes Yep or Nope. A strict majority confirms the pair; a tie fails.</span></div>
     <div class="kv"><b>HOA meeting</b><span>The HOA President draws three cards and discards one, then the Neighborhood Watch plays one of the remaining two. No talking during this.</span></div>
     <div class="kv"><b>HOA power</b><span>Certain Call the Police cards hand the HOA President a power — Peek Through the Blinds, Pass the Clipboard, Read the Mail, or an Eviction.</span></div>
@@ -2071,7 +2083,8 @@ function viewPlayer(){
     case 'nominate':
       body = isPresident() && !dead
         ? `${warnBlock()}<div class="card"><h3>Name the Neighborhood Watch</h3>
-            <p class="tiny muted">Term-limited players are not listed.</p>
+            <p class="tiny muted">Term-limited players are not listed.${(sp => sp && sp.alive !== false
+              ? ` No Nepotism: you can't pick your spouse, ${esc(sp.name)}.` : '')(spouseOf(uid))}</p>
             ${eligibleChancellors().map(p => prow(p,'nominate',p.uid,`Name ${p.name} as Neighborhood Watch?`)).join('')}</div>`
         : waiting(`${esc(nameOf(s.presidentUid))} is choosing the Neighborhood Watch`, 'Lobby them. Loudly.');
       break;
