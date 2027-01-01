@@ -452,8 +452,8 @@ function onStateChanged(){
   if (IS_BOARD){ hostTick(); botTick(); }
 }
 
-/* Once three Police Calls are down, confirming the Caller as Block
-   Captain wins outright. This is a fact about the BOARD, never about the
+/* Once three Police Calls are down, confirming the Caller as Neighborhood
+   Watch wins outright. This is a fact about the BOARD, never about the
    nominee — testing who the nominee actually is would announce them. */
 const dangerZone = () => (S().fascist || 0) >= 3;
 
@@ -510,7 +510,9 @@ let hostBusy = false, pendingTimer = null;
 
 const hostWrite = patch => update(ref(db, `games/${CODE}`), patch);
 const hostLog   = text  => push(hRef('public/log'), {t: Date.now(), text});
-const getHidden = async () => (await get(hRef('hidden'))).val() || {deck:[], discard:[], roles:{}};
+/* Firebase does not store empty arrays: a draw pile of exactly zero comes back
+   missing, so the defaults have to be filled in every time. */
+const getHidden = async () => ({deck:[], discard:[], roles:{}, ...(await get(hRef('hidden'))).val()});
 
 setInterval(() => { if (CODE && IS_BOARD) set(hRef('public/meta/hostSeen'), serverTimestamp()); }, 5000);
 
@@ -541,8 +543,8 @@ async function hostHandle(a, tries){
     else if (a.type === 'vetoAsk' && s.phase === 'chancellorEnact'
              && a.from === s.chancellorUid && s.vetoUnlocked && s.veto !== 'refused'){
       await hostWrite({'public/state': {...s, phase:'vetoRequest', seq:s.seq+1,
-        message:`Block Captain ${nameOf(s.chancellorUid)} moves to VETO both cards. The HOA President must respond.`}});
-      await hostLog(`Block Captain **${nameOf(s.chancellorUid)}** proposed a veto.`);
+        message:`Neighborhood Watch ${nameOf(s.chancellorUid)} moves to VETO both cards. The HOA President must respond.`}});
+      await hostLog(`Neighborhood Watch **${nameOf(s.chancellorUid)}** proposed a veto.`);
     }
     else if (a.type === 'vetoAnswer' && s.phase === 'vetoRequest' && a.from === s.presidentUid){
       await doVetoAnswer(!!a.agree);
@@ -635,7 +637,7 @@ async function hostStart(){
 async function hostBeginFirstRound(){
   const s = S();
   await hostWrite({'public/state': {...s, phase:'nominate', seq:s.seq+1,
-    message:`The HOA President, ${nameOf(s.presidentUid)}, must name a Block Captain.`}});
+    message:`The HOA President, ${nameOf(s.presidentUid)}, must name the Neighborhood Watch.`}});
 }
 
 /* --- nomination & election --- */
@@ -644,9 +646,9 @@ async function doNominate(target){
   await hostWrite({
     'public/votes': null,
     'public/state': {...s, phase:'vote', nomineeUid:target, seq:s.seq+1, voteResults:null,
-      message:`${nameOf(target)} is named Block Captain. The street must vote to confirm.`}
+      message:`${nameOf(target)} is named Neighborhood Watch. The street must vote to confirm.`}
   });
-  await hostLog(`**${nameOf(s.presidentUid)}** named **${nameOf(target)}** as Block Captain.`);
+  await hostLog(`**${nameOf(s.presidentUid)}** named **${nameOf(target)}** as Neighborhood Watch.`);
 }
 
 function hostCheckVotes(){
@@ -687,7 +689,7 @@ async function afterVoteReveal(){
     if (s.phase !== 'voteReveal') return;
     if (s.votePassed){
       if (s.fascist >= 3 && roleOf(s.nomineeUid) === 'hitler'){
-        return endGame('fascist', `${nameOf(s.nomineeUid)} was the Caller, confirmed as Block Captain after three Police Calls.`, s);
+        return endGame('fascist', `${nameOf(s.nomineeUid)} was the Caller, confirmed as Neighborhood Watch after three Police Calls.`, s);
       }
       await beginLegislative({...s, chancellorUid: s.nomineeUid,
         lastPresidentUid: s.presidentUid, lastChancellorUid: s.nomineeUid,
@@ -731,7 +733,7 @@ async function doPresidentDiscard(i){
     ['secret/'+s.presidentUid+'/hand']: null,
     ['secret/'+s.chancellorUid+'/hand']: kept,
     'public/state': {...s, phase:'chancellorEnact', seq:s.seq+1, discardCount:h.discard.length,
-      message:`Block Captain ${nameOf(s.chancellorUid)} must play one of two cards.`
+      message:`Neighborhood Watch ${nameOf(s.chancellorUid)} must play one of two cards.`
         + (s.vetoUnlocked ? ' Veto power is in play.' : '')}
   });
 }
@@ -750,7 +752,7 @@ async function doVetoAnswer(agree){
   const s = S();
   if (!agree){
     await hostWrite({'public/state': {...s, phase:'chancellorEnact', seq:s.seq+1, veto:'refused',
-      message:`The HOA President, ${nameOf(s.presidentUid)}, REFUSED the veto — the Block Captain must play a card.`}});
+      message:`The HOA President, ${nameOf(s.presidentUid)}, REFUSED the veto — the Neighborhood Watch must play a card.`}});
     await hostLog(`**${nameOf(s.presidentUid)}** refused the veto.`);
     return;
   }
@@ -897,7 +899,7 @@ async function advance(s){
   }
   Object.assign(ns, {presidentUid: next, phase:'nominate', seq: s.seq+1,
     nomineeUid:null, chancellorUid:null, voteResults:null, votePassed:null, veto:'none',
-    message:`${nameOf(next)} is now HOA President and must name a Block Captain.`});
+    message:`${nameOf(next)} is now HOA President and must name the Neighborhood Watch.`});
   await hostWrite({'public/votes': null, 'public/state': ns});
 }
 
@@ -1089,7 +1091,7 @@ function botObserveEnact(s, policy, viaChaos){
   const pres = s.presidentUid, chan = s.chancellorUid;
   const pm = pres && BOTMEM[pres];
   if (pm && pm.passed && chan){
-    // a Block Captain handed two Leaf Bags who plays a Police Call has no excuse
+    // the Neighborhood Watch handed two Leaf Bags who plays a Police Call has no excuse
     if (pm.passed.length === 2 && pm.passed.every(c => c === 'L') && policy === 'F')
       mem(pres).conf[chan] = 'F';
     pm.passed = null;
@@ -1467,21 +1469,21 @@ function viewRules(){
     <button class="btn sm ghost" data-act="rules">Close</button></div>
     <div class="card"><h3>The idea</h3><p class="tiny muted">It is fall on Woodcrest Drive, and somebody keeps calling the cops on people
     who have not cleaned up their leaves. The Neighbors outnumber the Narcs but have no idea who anyone is. The Narcs
-    know each other, and they are working to get the Caller confirmed as Block Captain — or simply to get six Police
+    know each other, and they are working to get the Caller confirmed as Neighborhood Watch — or simply to get six Police
     Calls played. The Caller knows the other Narcs only in a five or six player game.</p></div>
     <div class="card"><h3>Each round</h3>
-    <div class="kv"><b>Name</b><span>The HOA President names a Block Captain. The last confirmed HOA President and Block Captain are not eligible (only the Block Captain, once five or fewer players remain).</span></div>
+    <div class="kv"><b>Name</b><span>The HOA President names the Neighborhood Watch. The last confirmed HOA President and Neighborhood Watch are not eligible (only the Neighborhood Watch, once five or fewer players remain).</span></div>
     <div class="kv"><b>Confirm</b><span>Everyone still on the street votes Yep or Nope. A strict majority confirms the pair; a tie fails.</span></div>
-    <div class="kv"><b>HOA meeting</b><span>The HOA President draws three cards and discards one, then the Block Captain plays one of the remaining two. No talking during this.</span></div>
+    <div class="kv"><b>HOA meeting</b><span>The HOA President draws three cards and discards one, then the Neighborhood Watch plays one of the remaining two. No talking during this.</span></div>
     <div class="kv"><b>HOA power</b><span>Certain Police Calls hand the HOA President a power — Peek Through the Blinds, Pass the Clipboard, Read the Mail, or an Eviction.</span></div>
     </div>
     <div class="card"><h3>Block Party</h3><p class="tiny muted">Every failed vote makes the Leaf Pile bigger. Three in a row and the whole
     street throws a block party: the top card is played automatically, its HOA power ignored, and everyone becomes eligible again.</p></div>
     <div class="card"><h3>Winning</h3>
     <div class="kv"><b>Neighbors</b><span>Five Leaf Bags, or the Caller is evicted.</span></div>
-    <div class="kv"><b>Narcs</b><span>Six Police Calls, or the Caller is confirmed as Block Captain once three Police Calls are on the board.</span></div>
+    <div class="kv"><b>Narcs</b><span>Six Police Calls, or the Caller is confirmed as Neighborhood Watch once three Police Calls are on the board.</span></div>
     </div>
-    <div class="card"><h3>Veto</h3><p class="tiny muted">Once five Police Calls are played, the Block Captain may
+    <div class="card"><h3>Veto</h3><p class="tiny muted">Once five Police Calls are played, the Neighborhood Watch may
     propose a veto. If the HOA President agrees, both cards are discarded and the Leaf Pile grows.</p></div>
     <button class="btn" data-act="rules">Close</button>
   </div></div>`;
@@ -1536,7 +1538,7 @@ function boardPlayers(lobby){
       (p.uid === s.nomineeUid && s.phase !== 'gameover') ? 'nom' : ''].join(' ');
     let badges = '';
     if (p.uid === s.presidentUid)  badges += '<span class="badge p">President</span>';
-    if (p.uid === s.chancellorUid) badges += '<span class="badge c">Captain</span>';
+    if (p.uid === s.chancellorUid) badges += '<span class="badge c">Watch</span>';
     else if (p.uid === s.nomineeUid && s.phase === 'vote') badges += '<span class="badge">Named</span>';
     if (dead) badges += '<span class="badge dead">Evicted</span>';
     if (s.phase === 'vote' && !dead)
@@ -1558,7 +1560,7 @@ function boardPlayers(lobby){
 function warnBlock(){
   if (!dangerZone()) return '';
   return `<div class="warn">⚠ Warning: confirming the Caller now wins the game for the Narcs.
-    <small>Three Police Calls are on the board. Anyone you confirm as Block Captain could be the Caller.</small></div>`;
+    <small>Three Police Calls are on the board. Anyone you confirm as Neighborhood Watch could be the Caller.</small></div>`;
 }
 
 function voteTally(v, small){
@@ -1784,7 +1786,7 @@ function viewPlayer(){
   const head = `<div class="sticky"><span class="nm">${esc(me.name)}</span>
     ${me.alive===false?'<span class="badge dead">Evicted</span>':''}
     ${s.presidentUid===uid?'<span class="badge p">President</span>':''}
-    ${s.chancellorUid===uid?'<span class="badge c">Block Captain</span>':''}
+    ${s.chancellorUid===uid?'<span class="badge c">Neighborhood Watch</span>':''}
     <button class="btn sm ghost" data-act="rules">Rules</button></div>`;
 
   const wrap = inner => `<div class="wrap">${head}${inner}</div>`;
@@ -1815,10 +1817,10 @@ function viewPlayer(){
 
     case 'nominate':
       body = isPresident() && !dead
-        ? `${warnBlock()}<div class="card"><h3>Name a Block Captain</h3>
+        ? `${warnBlock()}<div class="card"><h3>Name the Neighborhood Watch</h3>
             <p class="tiny muted">Term-limited players are not listed.</p>
-            ${eligibleChancellors().map(p => prow(p,'nominate',p.uid,`Name ${p.name} as Block Captain?`)).join('')}</div>`
-        : waiting(`${esc(nameOf(s.presidentUid))} is choosing a Block Captain`, 'Lobby them. Loudly.');
+            ${eligibleChancellors().map(p => prow(p,'nominate',p.uid,`Name ${p.name} as Neighborhood Watch?`)).join('')}</div>`
+        : waiting(`${esc(nameOf(s.presidentUid))} is choosing the Neighborhood Watch`, 'Lobby them. Loudly.');
       break;
 
     case 'vote': {
@@ -1828,7 +1830,7 @@ function viewPlayer(){
         ? warnBlock() + waiting('Vote cast', `Waiting for ${alive().length - Object.keys(G.votes||{}).length} more.`)
         : `${warnBlock()}<div class="card center">
             <h3>${esc(nameOf(s.presidentUid))} &nbsp;/&nbsp; ${esc(nameOf(s.nomineeUid))}</h3>
-            <p class="tiny muted">HOA President and Block Captain. Confirm this pair?</p>
+            <p class="tiny muted">HOA President and Neighborhood Watch. Confirm this pair?</p>
             <div class="votes"><button class="vja" data-act="vote" data-arg="ja">Yep!</button>
             <button class="vnein" data-act="vote" data-arg="nein">Nope!</button></div></div>`;
       break;
@@ -1848,7 +1850,7 @@ function viewPlayer(){
     case 'presidentDiscard':
       if (isPresident() && SECRET && SECRET.hand){
         body = `<div class="card"><h3>Discard one card</h3>
-          <p class="tiny muted">The other two go to Block Captain ${esc(nameOf(s.chancellorUid))}. No talking.</p>
+          <p class="tiny muted">The other two go to Neighborhood Watch ${esc(nameOf(s.chancellorUid))}. No talking.</p>
           <div class="hand n3">${SECRET.hand.map((c,i)=>
             policyBtn(c,i,'discard','discard',`Discard the ${c==='L'?'Leaf Bag':'Police Call'}?`)).join('')}</div></div>`;
       } else {
@@ -1861,19 +1863,19 @@ function viewPlayer(){
         body = `<div class="card"><h3>Play one card</h3>
           <p class="tiny muted">The other is discarded. No talking.</p>
           <div class="hand n2">${SECRET.hand.map((c,i)=>
-            policyBtn(c,i,'enact','enact',`Play the ${c==='L'?'Leaf Bag':'Police Call'}?`)).join('')}</div>
+            policyBtn(c,i,'play','enact',`Play the ${c==='L'?'Leaf Bag':'Police Call'}?`)).join('')}</div>
           ${s.vetoUnlocked && s.veto !== 'refused'
             ? `<button class="btn ghost" data-act="vetoAsk" data-confirm="Propose a veto on both cards?">Propose a veto instead</button>` : ''}
           ${s.veto === 'refused' ? `<p class="tiny" style="color:var(--fas-lt);margin-top:10px">Your veto was refused — you must play one.</p>` : ''}
         </div>`;
       } else {
-        body = waiting(`Block Captain ${esc(nameOf(s.chancellorUid))} is deliberating`, 'Silence, please.');
+        body = waiting(`Neighborhood Watch ${esc(nameOf(s.chancellorUid))} is deliberating`, 'Silence, please.');
       }
       break;
 
     case 'vetoRequest':
       body = isPresident()
-        ? `<div class="card center"><h3>Block Captain ${esc(nameOf(s.chancellorUid))} proposes a veto</h3>
+        ? `<div class="card center"><h3>Neighborhood Watch ${esc(nameOf(s.chancellorUid))} proposes a veto</h3>
             <p class="tiny muted">Agree and both cards are discarded, but the Leaf Pile grows.</p>
             <button class="btn fas" data-act="vetoYes" data-confirm="Agree to the veto? The Leaf Pile will grow.">Agree to the veto</button>
             <button class="btn ghost" data-act="vetoNo">Refuse — play a card</button></div>`
@@ -1941,7 +1943,7 @@ function viewPlayer(){
     <div class="kv"><b>Cards played</b><span>${s.liberal||0} Leaf Bags · ${s.fascist||0} Police Calls</span></div>
     <div class="kv"><b>Leaf Pile</b><span>${s.electionTracker||0} of 3 failed votes</span></div>
     <div class="kv"><b>HOA President</b><span>${esc(nameOf(s.presidentUid))}</span></div>
-    ${s.chancellorUid?`<div class="kv"><b>Block Captain</b><span>${esc(nameOf(s.chancellorUid))}</span></div>`:''}
+    ${s.chancellorUid?`<div class="kv"><b>Neighborhood Watch</b><span>${esc(nameOf(s.chancellorUid))}</span></div>`:''}
   </div>`;
 
   if (pendingChoice) body = confirmCard();
